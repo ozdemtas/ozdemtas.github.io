@@ -38,3 +38,7 @@ footer { margin-top:56px; color:var(--muted); font-size:.85rem; }
 .shot { margin:20px 0 0; }
 .shot img { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; }
 .credly { background:#ff6b00; color:#fff; }
+nav a { white-space:nowrap; display:inline-block; }
+nav > div:first-child { display:flex; flex-wrap:wrap; row-gap:6px; }
+nav { gap:12px; align-items:flex-start; }
+.lang { display:flex; flex-shrink:0; }

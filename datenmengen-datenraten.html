@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datenmengen &amp; Datenraten umrechnen – Bit, Byte, MB, MiB, Mbit/s | Rechner mit Rechenweg</title>
+<meta name="description" content="Bit, Byte, MB, MiB, Mbit/s und MB/s umrechnen: Grafik, Tabelle und Rechner für Übertragungsdauer, Datenrate und Datenmenge – mit Rechenweg.">
+<meta name="author" content="Özdem Tas">
+<link rel="canonical" href="https://ozdemtas.github.io/tipps/datenmengen-datenraten.html">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Datenmengen &amp; Datenraten umrechnen – Bit, Byte, MB, MiB, Mbit/s | Rechner mit Rechenweg">
+<meta property="og:description" content="Bit, Byte, MB, MiB, Mbit/s und MB/s umrechnen: Grafik, Tabelle und Rechner für Übertragungsdauer, Datenrate und Datenmenge – mit Rechenweg.">
+<meta property="og:url" content="https://ozdemtas.github.io/tipps/datenmengen-datenraten.html">
+<meta property="og:locale" content="de_DE">
+<link rel="stylesheet" href="/lernskript/skript.css?v=1">
+<link rel="stylesheet" href="/tipps/tipps.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Datenmengen- und Datenraten-Rechner", "description": "Bit, Byte, MB, MiB, Mbit/s und MB/s umrechnen: Grafik, Tabelle und Rechner für Übertragungsdauer, Datenrate und Datenmenge – mit Rechenweg.", "url": "https://ozdemtas.github.io/tipps/datenmengen-datenraten.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Browser", "inLanguage": "de", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/de/">Özdem Tas</a>
+  <a class="brand-sub" href="/tipps/">IT-Tipps &amp; Tools</a>
+  <a class="brand-sub" href="/lernskript/">Lernskript</a>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details class="toc" open>
+<summary>Inhalt</summary>
+<ul><li><a class="start" href="/tipps/">Übersicht</a></li></ul>
+<div class="grp">Rechner &amp; Spickzettel</div><ul>
+<li><a class="active" href="/tipps/datenmengen-datenraten.html">Datenmengen &amp; Datenraten</a></li>
+<li><a href="/tipps/subnetting-rechner.html">Subnetting-Rechner</a></li>
+<li><a href="/tipps/zahlensysteme.html">Zahlensysteme</a></li>
+<li><a href="/tipps/raid-rechner.html">RAID-Rechner</a></li>
+</ul><div class="grp">Mehr</div><ul><li><a href="/lernskript/">FISI AP2 Lernskript</a></li><li><a href="/de/">Website von Özdem Tas</a></li></ul>
+</details>
+</aside>
+<main>
+<div class="crumbs"><a href="/de/">Website</a> / <a href="/tipps/">IT-Tipps &amp; Tools</a> / Datenmengen &amp; Datenraten</div>
+<h1>Datenmengen &amp; Datenraten umrechnen</h1>
+<p class="lead">Bit oder Byte, MB oder MiB, Mbit/s oder MB/s? Hier siehst du auf einen Blick, wie die Einheiten zusammenhängen – und kannst alles direkt mit Rechenweg ausrechnen.</p>
+<div class="box box-blick"><div class="box-label">Auf einen Blick</div><ul>
+<li><strong>1 Byte = 8 Bit.</strong> Kleines <strong>b</strong> = Bit, großes <strong>B</strong> = Byte.</li>
+<li><strong>Dezimal (SI):</strong> Faktor 1.000 – kB, MB, GB, TB. <strong>Binär (IEC):</strong> Faktor 1.024 – KiB, MiB, GiB, TiB.</li>
+<li><strong>Datenraten</strong> (bit/s) sind immer dezimal: 1 Mbit/s = 1.000.000 bit/s.</li>
+<li>Zur <strong>größeren</strong> Einheit wird <strong>geteilt</strong>, zur <strong>kleineren</strong> Einheit <strong>malgenommen</strong>.</li>
+<li><strong>Übertragungsdauer = Datenmenge in Bit ÷ Datenrate in bit/s.</strong></li>
+</ul></div>
+
+<h2 id="grafik">Übersicht als Grafik</h2>
+<div class="diagram-wrap">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="units-t units-d" font-family="Calibri, Carlito, 'Segoe UI', system-ui, sans-serif">
+<title id="units-t">Umrechnung von Datenmengen, Datenraten und Zeit</title>
+<desc id="units-d">Bit und Datenraten mit Faktor 1000, Byte dezimal mit Faktor 1000, Byte binär mit Faktor 1024, Zeit mit Faktor 60 und 24. Zwischen Bit und Byte liegt der Faktor 8. Zur größeren Einheit wird geteilt, zur kleineren Einheit malgenommen.</desc>
+<defs><marker id="ua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56627a"/></marker></defs>
+<rect x="0" y="0" width="900" height="560" fill="#ffffff"/>
+<text x="150" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4e8c">Bit</text>
+<text x="150" y="48" text-anchor="middle" font-size="11.5" fill="#56627a">Datenraten: immer dezimal</text>
+<rect x="80.0" y="56" width="140" height="3" rx="1.5" fill="#1f4e8c"/>
+<text x="420" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1e7a4c">Byte – dezimal (SI)</text>
+<text x="420" y="48" text-anchor="middle" font-size="11.5" fill="#56627a">Hersteller-Angaben, Netzwerk</text>
+<rect x="350.0" y="56" width="140" height="3" rx="1.5" fill="#1e7a4c"/>
+<text x="640" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#9a6200">Byte – binär (IEC)</text>
+<text x="640" y="48" text-anchor="middle" font-size="11.5" fill="#56627a">RAM, Windows, ZPA-Regel</text>
+<rect x="570.0" y="56" width="140" height="3" rx="1.5" fill="#9a6200"/>
+<text x="815" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#5b3fa0">Zeit</text>
+<text x="815" y="48" text-anchor="middle" font-size="11.5" fill="#56627a">für Übertragungsdauer</text>
+<rect x="760.0" y="56" width="110" height="3" rx="1.5" fill="#5b3fa0"/>
+<rect x="80.0" y="78" width="140" height="46" rx="8" fill="#e8f0fb" stroke="#1f4e8c" stroke-width="1.6"/>
+<text x="150" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Bit</text>
+<text x="150" y="115" text-anchor="middle" font-size="12" fill="#3c4a61">bit · bit/s</text>
+<line x1="150" y1="124" x2="150" y2="162" stroke="#1f4e8c" stroke-width="2.5"/>
+<text x="141" y="147.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="159" y="147.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="80.0" y="162" width="140" height="46" rx="8" fill="#e8f0fb" stroke="#1f4e8c" stroke-width="1.6"/>
+<text x="150" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Kilobit</text>
+<text x="150" y="199" text-anchor="middle" font-size="12" fill="#3c4a61">kbit · kbit/s</text>
+<line x1="150" y1="208" x2="150" y2="246" stroke="#1f4e8c" stroke-width="2.5"/>
+<text x="141" y="231.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="159" y="231.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="80.0" y="246" width="140" height="46" rx="8" fill="#e8f0fb" stroke="#1f4e8c" stroke-width="1.6"/>
+<text x="150" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Megabit</text>
+<text x="150" y="283" text-anchor="middle" font-size="12" fill="#3c4a61">Mbit · Mbit/s</text>
+<line x1="150" y1="292" x2="150" y2="330" stroke="#1f4e8c" stroke-width="2.5"/>
+<text x="141" y="315.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="159" y="315.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="80.0" y="330" width="140" height="46" rx="8" fill="#e8f0fb" stroke="#1f4e8c" stroke-width="1.6"/>
+<text x="150" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Gigabit</text>
+<text x="150" y="367" text-anchor="middle" font-size="12" fill="#3c4a61">Gbit · Gbit/s</text>
+<line x1="150" y1="376" x2="150" y2="414" stroke="#1f4e8c" stroke-width="2.5"/>
+<text x="141" y="399.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="159" y="399.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="80.0" y="414" width="140" height="46" rx="8" fill="#e8f0fb" stroke="#1f4e8c" stroke-width="1.6"/>
+<text x="150" y="434" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Terabit</text>
+<text x="150" y="451" text-anchor="middle" font-size="12" fill="#3c4a61">Tbit · Tbit/s</text>
+<rect x="350.0" y="78" width="140" height="46" rx="8" fill="#e7f5ed" stroke="#1e7a4c" stroke-width="1.6"/>
+<text x="420" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Byte</text>
+<text x="420" y="115" text-anchor="middle" font-size="12" fill="#3c4a61">B</text>
+<line x1="420" y1="124" x2="420" y2="162" stroke="#1e7a4c" stroke-width="2.5"/>
+<text x="411" y="147.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="429" y="147.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="350.0" y="162" width="140" height="46" rx="8" fill="#e7f5ed" stroke="#1e7a4c" stroke-width="1.6"/>
+<text x="420" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Kilobyte</text>
+<text x="420" y="199" text-anchor="middle" font-size="12" fill="#3c4a61">kB (auch KB)</text>
+<line x1="420" y1="208" x2="420" y2="246" stroke="#1e7a4c" stroke-width="2.5"/>
+<text x="411" y="231.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="429" y="231.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="350.0" y="246" width="140" height="46" rx="8" fill="#e7f5ed" stroke="#1e7a4c" stroke-width="1.6"/>
+<text x="420" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Megabyte</text>
+<text x="420" y="283" text-anchor="middle" font-size="12" fill="#3c4a61">MB</text>
+<line x1="420" y1="292" x2="420" y2="330" stroke="#1e7a4c" stroke-width="2.5"/>
+<text x="411" y="315.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="429" y="315.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="350.0" y="330" width="140" height="46" rx="8" fill="#e7f5ed" stroke="#1e7a4c" stroke-width="1.6"/>
+<text x="420" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Gigabyte</text>
+<text x="420" y="367" text-anchor="middle" font-size="12" fill="#3c4a61">GB</text>
+<line x1="420" y1="376" x2="420" y2="414" stroke="#1e7a4c" stroke-width="2.5"/>
+<text x="411" y="399.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.000</text>
+<text x="429" y="399.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.000 ↑</text>
+<rect x="350.0" y="414" width="140" height="46" rx="8" fill="#e7f5ed" stroke="#1e7a4c" stroke-width="1.6"/>
+<text x="420" y="434" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Terabyte</text>
+<text x="420" y="451" text-anchor="middle" font-size="12" fill="#3c4a61">TB</text>
+<rect x="570.0" y="78" width="140" height="46" rx="8" fill="#fff4dc" stroke="#9a6200" stroke-width="1.6"/>
+<text x="640" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Byte</text>
+<text x="640" y="115" text-anchor="middle" font-size="12" fill="#3c4a61">B</text>
+<line x1="640" y1="124" x2="640" y2="162" stroke="#9a6200" stroke-width="2.5"/>
+<text x="631" y="147.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.024</text>
+<text x="649" y="147.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.024 ↑</text>
+<rect x="570.0" y="162" width="140" height="46" rx="8" fill="#fff4dc" stroke="#9a6200" stroke-width="1.6"/>
+<text x="640" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Kibibyte</text>
+<text x="640" y="199" text-anchor="middle" font-size="12" fill="#3c4a61">KiB</text>
+<line x1="640" y1="208" x2="640" y2="246" stroke="#9a6200" stroke-width="2.5"/>
+<text x="631" y="231.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.024</text>
+<text x="649" y="231.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.024 ↑</text>
+<rect x="570.0" y="246" width="140" height="46" rx="8" fill="#fff4dc" stroke="#9a6200" stroke-width="1.6"/>
+<text x="640" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Mebibyte</text>
+<text x="640" y="283" text-anchor="middle" font-size="12" fill="#3c4a61">MiB</text>
+<line x1="640" y1="292" x2="640" y2="330" stroke="#9a6200" stroke-width="2.5"/>
+<text x="631" y="315.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.024</text>
+<text x="649" y="315.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.024 ↑</text>
+<rect x="570.0" y="330" width="140" height="46" rx="8" fill="#fff4dc" stroke="#9a6200" stroke-width="1.6"/>
+<text x="640" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Gibibyte</text>
+<text x="640" y="367" text-anchor="middle" font-size="12" fill="#3c4a61">GiB</text>
+<line x1="640" y1="376" x2="640" y2="414" stroke="#9a6200" stroke-width="2.5"/>
+<text x="631" y="399.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 1.024</text>
+<text x="649" y="399.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 1.024 ↑</text>
+<rect x="570.0" y="414" width="140" height="46" rx="8" fill="#fff4dc" stroke="#9a6200" stroke-width="1.6"/>
+<text x="640" y="434" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Tebibyte</text>
+<text x="640" y="451" text-anchor="middle" font-size="12" fill="#3c4a61">TiB</text>
+<rect x="760.0" y="78" width="110" height="46" rx="8" fill="#f0ebfa" stroke="#5b3fa0" stroke-width="1.6"/>
+<text x="815" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Sekunde</text>
+<text x="815" y="115" text-anchor="middle" font-size="12" fill="#3c4a61">s</text>
+<line x1="815" y1="124" x2="815" y2="162" stroke="#5b3fa0" stroke-width="2.5"/>
+<text x="806" y="147.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 60</text>
+<text x="824" y="147.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 60 ↑</text>
+<rect x="760.0" y="162" width="110" height="46" rx="8" fill="#f0ebfa" stroke="#5b3fa0" stroke-width="1.6"/>
+<text x="815" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Minute</text>
+<text x="815" y="199" text-anchor="middle" font-size="12" fill="#3c4a61">min</text>
+<line x1="815" y1="208" x2="815" y2="246" stroke="#5b3fa0" stroke-width="2.5"/>
+<text x="806" y="231.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 60</text>
+<text x="824" y="231.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 60 ↑</text>
+<rect x="760.0" y="246" width="110" height="46" rx="8" fill="#f0ebfa" stroke="#5b3fa0" stroke-width="1.6"/>
+<text x="815" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Stunde</text>
+<text x="815" y="283" text-anchor="middle" font-size="12" fill="#3c4a61">h</text>
+<line x1="815" y1="292" x2="815" y2="330" stroke="#5b3fa0" stroke-width="2.5"/>
+<text x="806" y="315.0" text-anchor="end" font-size="12.5" font-weight="700" fill="#b3261e">↓ ÷ 24</text>
+<text x="824" y="315.0" text-anchor="start" font-size="12.5" font-weight="700" fill="#1e7a4c">× 24 ↑</text>
+<rect x="760.0" y="330" width="110" height="46" rx="8" fill="#f0ebfa" stroke="#5b3fa0" stroke-width="1.6"/>
+<text x="815" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2433">Tag</text>
+<text x="815" y="367" text-anchor="middle" font-size="12" fill="#3c4a61">d</text>
+<line x1="224.0" y1="101.0" x2="346.0" y2="101.0" stroke="#56627a" stroke-width="1.4" marker-start="url(#ua)" marker-end="url(#ua)"/>
+<text x="285.0" y="95.0" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">÷ 8 →</text>
+<text x="285.0" y="117.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1e7a4c">← × 8</text>
+<line x1="224.0" y1="185.0" x2="346.0" y2="185.0" stroke="#56627a" stroke-width="1.4" marker-start="url(#ua)" marker-end="url(#ua)"/>
+<text x="285.0" y="179.0" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">÷ 8 →</text>
+<text x="285.0" y="201.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1e7a4c">← × 8</text>
+<line x1="224.0" y1="269.0" x2="346.0" y2="269.0" stroke="#56627a" stroke-width="1.4" marker-start="url(#ua)" marker-end="url(#ua)"/>
+<text x="285.0" y="263.0" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">÷ 8 →</text>
+<text x="285.0" y="285.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1e7a4c">← × 8</text>
+<line x1="224.0" y1="353.0" x2="346.0" y2="353.0" stroke="#56627a" stroke-width="1.4" marker-start="url(#ua)" marker-end="url(#ua)"/>
+<text x="285.0" y="347.0" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">÷ 8 →</text>
+<text x="285.0" y="369.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1e7a4c">← × 8</text>
+<line x1="224.0" y1="437.0" x2="346.0" y2="437.0" stroke="#56627a" stroke-width="1.4" marker-start="url(#ua)" marker-end="url(#ua)"/>
+<text x="285.0" y="431.0" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">÷ 8 →</text>
+<text x="285.0" y="453.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1e7a4c">← × 8</text>
+<text x="530.0" y="70" text-anchor="middle" font-size="10.5" fill="#56627a">binär größer um</text>
+<line x1="494.0" y1="110.0" x2="566.0" y2="110.0" stroke="#c9b27a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="530.0" y="105.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a6200">gleich</text>
+<line x1="494.0" y1="194.0" x2="566.0" y2="194.0" stroke="#c9b27a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="530.0" y="189.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a6200">+2,4 %</text>
+<line x1="494.0" y1="278.0" x2="566.0" y2="278.0" stroke="#c9b27a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="530.0" y="273.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a6200">+4,9 %</text>
+<line x1="494.0" y1="362.0" x2="566.0" y2="362.0" stroke="#c9b27a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="530.0" y="357.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a6200">+7,4 %</text>
+<line x1="494.0" y1="446.0" x2="566.0" y2="446.0" stroke="#c9b27a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="530.0" y="441.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a6200">+10,0 %</text>
+<rect x="20" y="483" width="860" height="60" rx="10" fill="#f5f7fa" stroke="#d5dbe3"/>
+<text x="40" y="505" font-size="13" fill="#1d2433"><tspan font-weight="700" fill="#b3261e">↓ Zur größeren Einheit: teilen (÷)</tspan><tspan dx="26" font-weight="700" fill="#1e7a4c">↑ Zur kleineren Einheit: malnehmen (×)</tspan><tspan dx="26" font-weight="700">1 Byte = 8 Bit</tspan></text>
+<text x="40" y="527" font-size="12.5" fill="#3c4a61">Beispiel: 100 Mbit/s ÷ 8 = 12,5 MB/s · 1 TB = 1.000⁴ Byte = 931,3 GiB · Übertragungsdauer = Datenmenge in Bit ÷ Datenrate in bit/s</text>
+</svg>
+</div>
+<p class="scroll-hint">Tipp: Die Grafik lässt sich auf dem Handy seitlich wischen.</p>
+
+<h2 id="tabelle">Dezimal und binär im Vergleich</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Stufe</th><th>Dezimal</th><th>= Byte</th><th>Binär</th><th>= Byte</th><th>Binär größer um</th></tr></thead>
+<tbody><tr><td>Kilo / Kibi</td><td><strong>kB</strong></td><td>1.000 Byte (10³)</td><td><strong>KiB</strong></td><td>1.024 Byte (2¹⁰)</td><td>2,4 %</td></tr><tr><td>Mega / Mebi</td><td><strong>MB</strong></td><td>1.000.000 Byte (10⁶)</td><td><strong>MiB</strong></td><td>1.048.576 Byte (2²⁰)</td><td>4,9 %</td></tr><tr><td>Giga / Gibi</td><td><strong>GB</strong></td><td>1.000.000.000 Byte (10⁹)</td><td><strong>GiB</strong></td><td>1.073.741.824 Byte (2³⁰)</td><td>7,4 %</td></tr><tr><td>Tera / Tebi</td><td><strong>TB</strong></td><td>1.000.000.000.000 Byte (10¹²)</td><td><strong>TiB</strong></td><td>1.099.511.627.776 Byte (2⁴⁰)</td><td>10,0 %</td></tr></tbody></table></div>
+<p>Je größer die Einheit, desto größer der Unterschied: Bei Kilo sind es nur 2,4 %, bei Tera schon 10 %. Genau deshalb „fehlt“ bei großen Festplatten scheinbar Speicher.</p>
+
+<h2 id="spickzettel">Spickzettel: die wichtigsten Umrechnungen</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Von → nach</th><th>Rechnung</th><th>Beispiel</th></tr></thead>
+<tbody><tr><td>Bit → Byte</td><td><strong>÷ 8</strong></td><td>800 Mbit = 100 MB</td></tr><tr><td>Byte → Bit</td><td><strong>× 8</strong></td><td>1 GB = 8 Gbit</td></tr><tr><td>Mbit/s → MB/s</td><td><strong>÷ 8</strong></td><td>100 Mbit/s = 12,5 MB/s</td></tr><tr><td>MB/s → Mbit/s</td><td><strong>× 8</strong></td><td>50 MB/s = 400 Mbit/s</td></tr><tr><td>TB → TiB</td><td><strong>× 1.000⁴ ÷ 1.024⁴ (≈ × 0,9095)</strong></td><td>4 TB ≈ 3,64 TiB</td></tr><tr><td>GB → GiB</td><td><strong>× 1.000³ ÷ 1.024³ (≈ × 0,9313)</strong></td><td>500 GB ≈ 465,66 GiB</td></tr><tr><td>GiB → GB</td><td><strong>× 1.024³ ÷ 1.000³ (≈ × 1,0737)</strong></td><td>16 GiB ≈ 17,18 GB</td></tr><tr><td>Sekunden → Minuten → Stunden</td><td><strong>÷ 60, dann ÷ 60</strong></td><td>7.200 s = 120 min = 2 h</td></tr></tbody></table></div>
+
+<h2 id="umrechner">Einheiten-Umrechner</h2>
+<div class="tool">
+<h3>Wert in alle Einheiten umrechnen</h3>
+<div class="row">
+<label>Wert<input type="text" id="cv-val" inputmode="decimal" value="1" autocomplete="off"></label>
+<label>Einheit<select id="cv-unit"><optgroup label="Bit"><option>bit</option><option>kbit</option><option>Mbit</option><option>Gbit</option><option>Tbit</option></optgroup>
+<optgroup label="Byte dezimal"><option>B</option><option>kB</option><option>MB</option><option>GB</option><option selected>TB</option></optgroup>
+<optgroup label="Byte binär"><option>KiB</option><option>MiB</option><option>GiB</option><option>TiB</option></optgroup></select></label>
+</div>
+<div id="cv-out" class="result" aria-live="polite"></div>
+</div>
+
+<h2 id="rechner">Übertragungsdauer, Datenrate oder Datenmenge berechnen</h2>
+<div class="tool">
+<h3>Was möchtest du berechnen?</h3>
+<div class="seg" role="radiogroup" aria-label="Gesuchte Größe">
+<label><input type="radio" name="tr-mode" value="dauer" checked> Dauer</label>
+<label><input type="radio" name="tr-mode" value="rate"> Datenrate</label>
+<label><input type="radio" name="tr-mode" value="menge"> Datenmenge</label>
+</div>
+<div class="examples">Beispiele:
+<button type="button" class="btn" onclick="trExample('dauer','4','GiB','100','Mbit/s',null,null,'10')">4 GiB über 100 Mbit/s, 10 % Overhead</button>
+<button type="button" class="btn" onclick="trExample('menge',null,null,'10','Gbit/s','2','h','')">10 Gbit/s für 2 Stunden</button>
+<button type="button" class="btn" onclick="trExample('rate','50','GB',null,null,'30','min','')">50 GB in 30 Minuten</button>
+</div>
+<div class="row">
+<span id="tr-f-amt" class="fgrp"><label>Datenmenge<input type="text" id="tr-amt" inputmode="decimal" value="4" autocomplete="off"></label>
+<label>Einheit<select id="tr-amt-u"><optgroup label="Bit"><option>bit</option><option>kbit</option><option>Mbit</option><option>Gbit</option><option>Tbit</option></optgroup>
+<optgroup label="Byte dezimal"><option>B</option><option>kB</option><option>MB</option><option>GB</option><option>TB</option></optgroup>
+<optgroup label="Byte binär"><option>KiB</option><option>MiB</option><option selected>GiB</option><option>TiB</option></optgroup></select></label></span>
+<span id="tr-f-rate" class="fgrp"><label>Datenrate<input type="text" id="tr-rate" inputmode="decimal" value="100" autocomplete="off"></label>
+<label>Einheit<select id="tr-rate-u"><option>bit/s</option><option>kbit/s</option><option selected>Mbit/s</option><option>Gbit/s</option>
+<option>kB/s</option><option>MB/s</option><option>GB/s</option></select></label></span>
+<span id="tr-f-time" class="fgrp"><label>Zeit<input type="text" id="tr-time" inputmode="decimal" value="10" autocomplete="off"></label>
+<label>Einheit<select id="tr-time-u"><option>s</option><option selected>min</option><option>h</option><option>d</option></select></label></span>
+<label>Overhead in %<input type="text" id="tr-oh" class="small" inputmode="decimal" value="10" autocomplete="off"></label>
+</div>
+<div id="tr-out" class="result" aria-live="polite"></div>
+</div>
+
+<h2 id="ohne-tool">So rechnest du ohne Tool</h2>
+<p>Beispiel: Eine 4-GiB-Datei wird über eine 100-Mbit/s-Leitung übertragen, es fallen 10 % Overhead an.</p>
+<ol>
+<li><strong>Datenmenge in Bit:</strong> 4 × 1.024³ × 8 = 34.359.738.368 bit</li>
+<li><strong>Overhead aufschlagen:</strong> 34.359.738.368 × 1,1 = 37.795.712.204,8 bit</li>
+<li><strong>Datenrate in bit/s:</strong> 100 × 1.000² = 100.000.000 bit/s</li>
+<li><strong>Teilen:</strong> 37.795.712.204,8 ÷ 100.000.000 = 377,96 s ≈ <strong>6 min 18 s</strong></li>
+</ol>
+<p>Merke: Erst <strong>alles in Bit und Sekunden</strong> umrechnen, dann rechnen, ganz am Ende wieder in eine lesbare Einheit.</p>
+
+<div class="box box-fallen"><div class="box-label">Typische Fallen &amp; Aha-Momente</div><ul>
+<li><strong>„Meine 1-TB-Festplatte hat nur 931 GB!“</strong> Es fehlt nichts: Der Hersteller rechnet dezimal (1 TB = 10¹² Byte), Windows rechnet binär und schreibt trotzdem „GB“: 10¹² ÷ 1.024³ = 931,3 GiB. macOS rechnet dezimal und zeigt 1 TB.</li>
+<li><strong>„100-Mbit-Leitung, aber nur 11 MB/s Download?“</strong> 100 Mbit/s ÷ 8 = 12,5 MB/s. Abzüglich Overhead (Protokoll-Header) bleiben realistisch etwa 11–12 MB/s – die Leitung ist also voll ausgelastet.</li>
+<li><strong>Mbit ≠ MB:</strong> Dazwischen liegt der Faktor 8. Bei Datenraten immer auf das kleine b achten.</li>
+<li><strong>Arbeitsspeicher</strong> wird immer binär gezählt: „16 GB RAM“ sind eigentlich 16 GiB.</li>
+<li><strong>Datenraten nie mit 1.024 rechnen:</strong> 1 Mbit/s = 1.000.000 bit/s.</li>
+<li><strong>Zeit:</strong> 1 h = 3.600 s – nicht mit 100 rechnen.</li>
+</ul></div>
+
+<div class="box box-aufgabe"><div class="box-label">Prüfungs-Tipp (IHK/ZPA)</div><p>Laut Prüfungskatalog (Anhang „Präfixe“) werden <strong>Datenmengen mit Binärpräfixen</strong> (KiB, MiB, GiB, TiB) angegeben, <strong>physikalische Größen wie Datenraten mit Dezimalpräfixen</strong> (k, M, G). Nennt eine Aufgabe Herstellerangaben in TB, rechnest du in TiB um. Macht die Aufgabe ausdrücklich eine andere Vorgabe, halte dich an die Aufgabe.</p></div>
+
+<p>Mehr Übungsaufgaben mit Lösungen: <a href="/lernskript/kapitel-23-rechentrainer.html">Lernskript Kapitel 23 · Rechentrainer</a>.</p>
+
+<nav class="pager"><a class="prev" href="/tipps/">← Übersicht</a><a class="next" href="/tipps/subnetting-rechner.html">Subnetting-Rechner →</a></nav>
+<footer class="foot">
+<p>Alle Rechner laufen direkt in deinem Browser – es werden keine Eingaben gespeichert oder übertragen.</p>
+<p>© Özdem Tas · Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a> – teilen erlaubt mit Namensnennung, nicht kommerziell. Angaben ohne Gewähr.</p>
+<p><a href="/de/">Website</a> · <a href="/lernskript/">Lernskript</a> · <a href="https://www.linkedin.com/in/oezdem-tas">LinkedIn</a> · <a href="https://www.xing.com/profile/Oezdem_Tas">XING</a> · <a href="https://github.com/ozdemtas">GitHub</a></p>
+</footer>
+</main>
+</div>
+<script>
+(function(){var d=document.querySelector('.toc');if(d&&window.innerWidth<900){d.removeAttribute('open');}})();
+</script>
+<script src="/tipps/tools.js?v=1"></script>
+<script>
+
+var AMT = {};
+[["bit",1,0,false,"1.000"],["kbit",1e3,1,false,"1.000"],["Mbit",1e6,2,false,"1.000"],["Gbit",1e9,3,false,"1.000"],["Tbit",1e12,4,false,"1.000"],
+ ["B",8,0,true,"1.000"],["kB",8e3,1,true,"1.000"],["MB",8e6,2,true,"1.000"],["GB",8e9,3,true,"1.000"],["TB",8e12,4,true,"1.000"],
+ ["KiB",8*1024,1,true,"1.024"],["MiB",8*Math.pow(1024,2),2,true,"1.024"],["GiB",8*Math.pow(1024,3),3,true,"1.024"],["TiB",8*Math.pow(1024,4),4,true,"1.024"]
+].forEach(function(r){ AMT[r[0]] = {f:r[1], n:r[2], byte:r[3], b:r[4]}; });
+var RATE = {"bit/s":{f:1,n:0,byte:false},"kbit/s":{f:1e3,n:1,byte:false},"Mbit/s":{f:1e6,n:2,byte:false},"Gbit/s":{f:1e9,n:3,byte:false},
+ "kB/s":{f:8e3,n:1,byte:true},"MB/s":{f:8e6,n:2,byte:true},"GB/s":{f:8e9,n:3,byte:true}};
+var TIME = {"s":1,"min":60,"h":3600,"d":86400};
+
+function amtStep(v, u) {
+  var d = AMT[u], bits = v * d.f;
+  if (d.n === 0 && !d.byte) return {bits: bits, text: "Datenmenge: " + fmt(v) + " bit (schon in Bit)"};
+  var r = fmt(v);
+  if (d.n > 0) r += " × " + pow(d.b, d.n);
+  if (d.byte) r += " × 8";
+  return {bits: bits, text: "Datenmenge in Bit: " + fmt(v) + " " + u + " = " + r + " bit = <b>" + fmt(bits) + " bit</b>"};
+}
+function rateStep(v, u) {
+  var d = RATE[u], bps = v * d.f;
+  if (d.n === 0 && !d.byte) return {bps: bps, text: "Datenrate: " + fmt(v) + " bit/s (schon in bit/s)"};
+  var r = fmt(v);
+  if (d.n > 0) r += " × " + pow("1.000", d.n);
+  if (d.byte) r += " × 8";
+  return {bps: bps, text: "Datenrate in bit/s: " + fmt(v) + " " + u + " = " + r + " bit/s = <b>" + fmt(bps) + " bit/s</b>"};
+}
+function timeStep(v, u) {
+  var s = v * TIME[u];
+  if (u === "s") return {s: s, text: "Zeit: " + fmt(v) + " s"};
+  return {s: s, text: "Zeit in Sekunden: " + fmt(v) + " " + u + " = " + fmt(v) + " × " + fmt(TIME[u]) + " s = <b>" + fmt(s) + " s</b>"};
+}
+function best(val, list) {
+  for (var i = 0; i < list.length; i++) if (Math.abs(val) >= list[i][1]) return fmt(val / list[i][1]) + " " + list[i][0];
+  var l = list[list.length - 1]; return fmt(val / l[1]) + " " + l[0];
+}
+var R_UNITS = [["Tbit/s",1e12],["Gbit/s",1e9],["Mbit/s",1e6],["kbit/s",1e3],["bit/s",1]];
+var B_DEC = [["TB",1e12],["GB",1e9],["MB",1e6],["kB",1e3],["B",1]];
+var B_BIN = [["TiB",Math.pow(2,40)],["GiB",Math.pow(2,30)],["MiB",Math.pow(2,20)],["KiB",1024],["B",1]];
+
+/* ---------- Einheiten-Umrechner ---------- */
+function renderConv() {
+  var out = $("cv-out"), v = parseNum($("cv-val").value), u = $("cv-unit").value;
+  if (isNaN(v) || v < 0) { showError(out, "Bitte eine Zahl ≥ 0 eingeben (Komma oder Punkt erlaubt)."); return; }
+  var bits = v * AMT[u].f;
+  var rows = [["Basis","bit","B","B"],["Kilo / Kibi","kbit","kB","KiB"],["Mega / Mebi","Mbit","MB","MiB"],["Giga / Gibi","Gbit","GB","GiB"],["Tera / Tebi","Tbit","TB","TiB"]];
+  var h = '<div class="table-wrap"><table><thead><tr><th>Stufe</th><th>Bit</th><th>Byte dezimal (× 1.000)</th><th>Byte binär (× 1.024)</th></tr></thead><tbody>';
+  rows.forEach(function (r, i) {
+    h += "<tr><td>" + r[0] + "</td>";
+    for (var k = 1; k < 4; k++) {
+      var unit = r[k], hl = (unit === u && !(i === 0 && k === 3)) ? ' class="hl"' : "";
+      h += "<td" + hl + ">" + fmt(bits / AMT[unit].f) + " " + unit + "</td>";
+    }
+    h += "</tr>";
+  });
+  h += "</tbody></table></div>";
+  out.innerHTML = '<p class="big">' + fmt(v) + " " + u + " = " + fmt(bits) + " bit = " + fmt(bits / 8) + " Byte</p>" + h;
+}
+
+/* ---------- Übertragungsrechner ---------- */
+function trMode() { return document.querySelector('input[name="tr-mode"]:checked').value; }
+function renderTr() {
+  var mode = trMode(), out = $("tr-out");
+  var hide = {dauer: "time", rate: "rate", menge: "amt"}[mode];
+  ["amt", "rate", "time"].forEach(function (f) { $("tr-f-" + f).hidden = (f === hide); });
+  var ohRaw = $("tr-oh").value.trim(), oh = ohRaw === "" ? 0 : parseNum(ohRaw);
+  if (isNaN(oh) || oh < 0 || oh > 100) { showError(out, "Overhead bitte als Prozentwert zwischen 0 und 100 eingeben."); return; }
+  var f = 1 + oh / 100, steps = [], big = "", sub = "";
+  var A, R, T, bits;
+  if (mode !== "menge") {
+    var av = parseNum($("tr-amt").value);
+    if (isNaN(av) || av <= 0) { showError(out, "Bitte eine Datenmenge größer 0 eingeben."); return; }
+    A = amtStep(av, $("tr-amt-u").value);
+  }
+  if (mode !== "rate") {
+    var rv = parseNum($("tr-rate").value);
+    if (isNaN(rv) || rv <= 0) { showError(out, "Bitte eine Datenrate größer 0 eingeben."); return; }
+    R = rateStep(rv, $("tr-rate-u").value);
+  }
+  if (mode !== "dauer") {
+    var tv = parseNum($("tr-time").value);
+    if (isNaN(tv) || tv <= 0) { showError(out, "Bitte eine Zeit größer 0 eingeben."); return; }
+    T = timeStep(tv, $("tr-time-u").value);
+  }
+  if (mode === "dauer" || mode === "rate") {
+    steps.push(A.text); bits = A.bits;
+    if (oh > 0) { bits = A.bits * f; steps.push("Overhead " + fmt(oh) + " % aufschlagen: " + fmt(A.bits) + " bit × " + fmt(f) + " = <b>" + fmt(bits) + " bit</b>"); }
+  }
+  if (mode === "dauer") {
+    steps.push(R.text);
+    var t = bits / R.bps;
+    steps.push("Dauer = Datenmenge ÷ Datenrate = " + fmt(bits) + " bit ÷ " + fmt(R.bps) + " bit/s = <b>" + fmt(t, 2) + " s</b>");
+    if (t >= 60) steps.push(fmt(t, 2) + " s ≈ <b>" + fmtDur(t) + "</b>");
+    big = "Dauer: " + fmtDur(t); sub = t >= 60 ? "= " + fmt(t, 2) + " Sekunden" : "";
+  } else if (mode === "rate") {
+    steps.push(T.text);
+    var r = bits / T.s;
+    steps.push("Datenrate = Datenmenge ÷ Zeit = " + fmt(bits) + " bit ÷ " + fmt(T.s) + " s = <b>" + fmt(r) + " bit/s</b>");
+    steps.push("In passender Einheit: <b>" + best(r, R_UNITS) + "</b> (÷ 8 ≈ " + best(r / 8, [["GB/s",1e9],["MB/s",1e6],["kB/s",1e3],["B/s",1]]) + ")");
+    big = "Benötigte Datenrate: " + best(r, R_UNITS); sub = "≈ " + best(r / 8, [["GB/s",1e9],["MB/s",1e6],["kB/s",1e3],["B/s",1]]) + " · " + fmt(r) + " bit/s";
+  } else {
+    steps.push(R.text); steps.push(T.text);
+    bits = R.bps * T.s;
+    steps.push("Datenmenge = Datenrate × Zeit = " + fmt(R.bps) + " bit/s × " + fmt(T.s) + " s = <b>" + fmt(bits) + " bit</b>");
+    if (oh > 0) { var b2 = bits / f; steps.push("Overhead herausrechnen (nur Nutzdaten): " + fmt(bits) + " bit ÷ " + fmt(f) + " = <b>" + fmt(b2) + " bit</b>"); bits = b2; }
+    var B = bits / 8;
+    steps.push("In Byte: " + fmt(bits) + " bit ÷ 8 = <b>" + fmt(B) + " Byte</b>");
+    steps.push("Dezimal: " + best(B, B_DEC) + " · <b>Binär: " + best(B, B_BIN) + "</b> (Datenmengen laut ZPA binär angeben)");
+    big = "Datenmenge: " + best(B, B_BIN); sub = "= " + best(B, B_DEC) + " (dezimal)";
+  }
+  out.innerHTML = '<p class="big">' + big + '</p>' + (sub ? '<p class="sub">' + sub + "</p>" : "") +
+    "<h4>Rechenweg</h4><ol>" + steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>";
+}
+function trExample(mode, amt, amtU, rate, rateU, time, timeU, oh) {
+  document.querySelector('input[name="tr-mode"][value="' + mode + '"]').checked = true;
+  if (amt !== null) { $("tr-amt").value = amt; $("tr-amt-u").value = amtU; }
+  if (rate !== null) { $("tr-rate").value = rate; $("tr-rate-u").value = rateU; }
+  if (time !== null) { $("tr-time").value = time; $("tr-time-u").value = timeU; }
+  $("tr-oh").value = oh; renderTr();
+}
+["cv-val", "cv-unit"].forEach(function (id) { $(id).addEventListener("input", renderConv); $(id).addEventListener("change", renderConv); });
+["tr-amt", "tr-amt-u", "tr-rate", "tr-rate-u", "tr-time", "tr-time-u", "tr-oh"].forEach(function (id) {
+  $(id).addEventListener("input", renderTr); $(id).addEventListener("change", renderTr); });
+document.querySelectorAll('input[name="tr-mode"]').forEach(function (r) { r.addEventListener("change", renderTr); });
+renderConv(); renderTr();
+
+</script>
+</body>
+</html>
