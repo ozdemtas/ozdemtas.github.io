@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAID-Rechner: Nettokapazität für RAID 0, 1, 5, 6, 10 – mit TB/TiB</title>
+<meta name="description" content="RAID-Rechner: Nettokapazität, Ausfallsicherheit und Nutzanteil für RAID 0, 1, 5, 6 und 10 berechnen – mit Hot-Spares und Umrechnung TB/TiB.">
+<meta name="author" content="Özdem Tas">
+<link rel="canonical" href="https://ozdemtas.github.io/tipps/raid-rechner.html">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RAID-Rechner: Nettokapazität für RAID 0, 1, 5, 6, 10 – mit TB/TiB">
+<meta property="og:description" content="RAID-Rechner: Nettokapazität, Ausfallsicherheit und Nutzanteil für RAID 0, 1, 5, 6 und 10 berechnen – mit Hot-Spares und Umrechnung TB/TiB.">
+<meta property="og:url" content="https://ozdemtas.github.io/tipps/raid-rechner.html">
+<meta property="og:locale" content="de_DE">
+<link rel="stylesheet" href="/lernskript/skript.css?v=1">
+<link rel="stylesheet" href="/tipps/tipps.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "RAID-Rechner", "description": "RAID-Rechner: Nettokapazität, Ausfallsicherheit und Nutzanteil für RAID 0, 1, 5, 6 und 10 berechnen – mit Hot-Spares und Umrechnung TB/TiB.", "url": "https://ozdemtas.github.io/tipps/raid-rechner.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Browser", "inLanguage": "de", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/de/">Özdem Tas</a>
+  <a class="brand-sub" href="/tipps/">IT-Tipps &amp; Tools</a>
+  <a class="brand-sub" href="/lernskript/">Lernskript</a>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details class="toc" open>
+<summary>Inhalt</summary>
+<ul><li><a class="start" href="/tipps/">Übersicht</a></li></ul>
+<div class="grp">Rechner &amp; Spickzettel</div><ul>
+<li><a href="/tipps/datenmengen-datenraten.html">Datenmengen &amp; Datenraten</a></li>
+<li><a href="/tipps/subnetting-rechner.html">Subnetting-Rechner</a></li>
+<li><a href="/tipps/zahlensysteme.html">Zahlensysteme</a></li>
+<li><a class="active" href="/tipps/raid-rechner.html">RAID-Rechner</a></li>
+</ul><div class="grp">Mehr</div><ul><li><a href="/lernskript/">FISI AP2 Lernskript</a></li><li><a href="/de/">Website von Özdem Tas</a></li></ul>
+</details>
+</aside>
+<main>
+<div class="crumbs"><a href="/de/">Website</a> / <a href="/tipps/">IT-Tipps &amp; Tools</a> / RAID-Rechner</div>
+<h1>RAID-Rechner: Nettokapazität und Ausfallsicherheit</h1>
+<p class="lead">Wie viel Speicher bleibt bei RAID 0, 1, 5, 6 und 10 übrig, und wie viele Platten dürfen ausfallen? Mit Hot-Spares und Umrechnung zwischen TB und TiB.</p>
+<div class="box box-blick"><div class="box-label">Auf einen Blick</div><ul>
+<li><strong>RAID 5:</strong> (k − 1) × C, verkraftet 1 Ausfall · <strong>RAID 6:</strong> (k − 2) × C, verkraftet 2 Ausfälle</li>
+<li><strong>RAID 1:</strong> Kapazität einer Platte · <strong>RAID 10:</strong> die Hälfte aller Platten</li>
+<li><strong>Hot-Spares</strong> zuerst abziehen – sie zählen nicht zur Nettokapazität.</li>
+<li><strong>RAID ist kein Backup:</strong> Gelöschte oder verschlüsselte Daten (Ransomware) sind auf allen Platten gleichzeitig weg.</li>
+</ul></div>
+
+<h2 id="rechner">RAID-Rechner</h2>
+<div class="tool">
+<div class="examples">Beispiele:
+<button type="button" class="btn" onclick="rdExample('8','4','TiB','1')">8 × 4 TiB, 1 Hot-Spare</button>
+<button type="button" class="btn" onclick="rdExample('4','2','TB','0')">4 × 2 TB</button>
+<button type="button" class="btn" onclick="rdExample('6','960','GB','0')">6 × 960 GB SSD</button>
+</div>
+<div class="row">
+<label>Anzahl Platten<input type="text" id="rd-n" class="small" inputmode="numeric" value="8" autocomplete="off"></label>
+<label>Größe je Platte<input type="text" id="rd-size" class="small" inputmode="decimal" value="4" autocomplete="off"></label>
+<label>Einheit<select id="rd-unit"><option>GB</option><option>GiB</option><option>TB</option><option selected>TiB</option></select></label>
+<label>davon Hot-Spares<input type="text" id="rd-spare" class="small" inputmode="numeric" value="1" autocomplete="off"></label>
+</div>
+<div id="rd-out" class="result" aria-live="polite"></div>
+</div>
+
+<h2 id="level">RAID-Level im Überblick</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Prinzip</th><th>Typischer Einsatz</th></tr></thead>
+<tbody><tr><td><strong>JBOD</strong></td><td>Platten aneinandergehängt</td><td>Einfach mehr Platz, keine Ausfallsicherheit</td></tr><tr><td><strong>RAID 0</strong></td><td>Striping – Daten auf alle Platten verteilt</td><td>Maximale Geschwindigkeit, z. B. Scratch- oder Cache-Daten</td></tr><tr><td><strong>RAID 1</strong></td><td>Spiegelung – jede Platte enthält alles</td><td>Betriebssystem-Platten, kleine Server</td></tr><tr><td><strong>RAID 5</strong></td><td>Striping + 1 verteilte Parität</td><td>Datei- und Archivserver mit überwiegend Lesezugriffen</td></tr><tr><td><strong>RAID 6</strong></td><td>Striping + 2 Paritäten</td><td>Große Platten und viele Platten – übersteht 2 Ausfälle</td></tr><tr><td><strong>RAID 10</strong></td><td>Stripe über Spiegelpaare (1+0)</td><td>Datenbanken und VMs – schnell beim Schreiben</td></tr></tbody></table></div>
+
+<div class="box box-fallen"><div class="box-label">Typische Fallen</div><ul>
+<li><strong>Hot-Spare mitgezählt:</strong> Erst abziehen, dann die Formel anwenden.</li>
+<li><strong>TB und TiB vermischt:</strong> Hersteller geben TB an, Betriebssysteme zeigen TiB. 4 TB ≈ 3,64 TiB.</li>
+<li><strong>RAID 5 mit großen Platten:</strong> Während des Rebuilds ist das RAID ungeschützt – ein zweiter Ausfall bedeutet Datenverlust. Deshalb bei großen Platten RAID 6.</li>
+<li><strong>RAID 10:</strong> verkraftet sicher nur 1 Ausfall – fallen beide Platten eines Spiegelpaars aus, sind die Daten weg.</li>
+<li><strong>RAID ersetzt kein Backup</strong> (3-2-1-Regel: 3 Kopien, 2 Medientypen, 1 Kopie außer Haus).</li>
+</ul></div>
+
+<p>Mehr dazu: <a href="/lernskript/kapitel-03-storage-raid-backup.html">Lernskript Kapitel 3 · Storage, RAID &amp; Backup</a>.</p>
+
+<nav class="pager"><a class="prev" href="/tipps/zahlensysteme.html">← Zahlensysteme</a><span></span></nav>
+<footer class="foot">
+<p>Alle Rechner laufen direkt in deinem Browser – es werden keine Eingaben gespeichert oder übertragen.</p>
+<p>© Özdem Tas · Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a> – teilen erlaubt mit Namensnennung, nicht kommerziell. Angaben ohne Gewähr.</p>
+<p><a href="/de/">Website</a> · <a href="/lernskript/">Lernskript</a> · <a href="https://www.linkedin.com/in/oezdem-tas">LinkedIn</a> · <a href="https://www.xing.com/profile/Oezdem_Tas">XING</a> · <a href="https://github.com/ozdemtas">GitHub</a></p>
+</footer>
+</main>
+</div>
+<script>
+(function(){var d=document.querySelector('.toc');if(d&&window.innerWidth<900){d.removeAttribute('open');}})();
+</script>
+<script src="/tipps/tools.js?v=1"></script>
+<script>
+
+var CONV = {"TB": ["TiB", 1e12 / Math.pow(2, 40)], "TiB": ["TB", Math.pow(2, 40) / 1e12], "GB": ["GiB", 1e9 / Math.pow(2, 30)], "GiB": ["GB", Math.pow(2, 30) / 1e9]};
+function renderRaid() {
+  var out = $("rd-out"), n = parseNum($("rd-n").value), c = parseNum($("rd-size").value), s = parseNum($("rd-spare").value || "0"), u = $("rd-unit").value;
+  if (!(n >= 1) || Math.floor(n) !== n) { showError(out, "Bitte die Anzahl der Platten als ganze Zahl ≥ 1 eingeben."); return; }
+  if (!(c > 0)) { showError(out, "Bitte die Größe einer Platte (größer 0) eingeben."); return; }
+  if (!(s >= 0) || Math.floor(s) !== s) { showError(out, "Bitte die Anzahl der Hot-Spares als ganze Zahl ≥ 0 eingeben."); return; }
+  var k = n - s;
+  if (k < 1) { showError(out, "Nach Abzug der Hot-Spares bleibt keine Platte für das RAID übrig."); return; }
+  var L = [
+    {id: "JBOD", f: "k × C", min: 1, tol: "0", net: k * c, eff: 1},
+    {id: "RAID 0", f: "k × C", min: 2, tol: "0", net: k * c, eff: 1},
+    {id: "RAID 1", f: "1 × C", min: 2, tol: String(k - 1) + (k > 2 ? " (alle " + k + " Platten gespiegelt)" : ""), net: c, eff: 1 / k},
+    {id: "RAID 5", f: "(k − 1) × C", min: 3, tol: "1", net: (k - 1) * c, eff: (k - 1) / k},
+    {id: "RAID 6", f: "(k − 2) × C", min: 4, tol: "2", net: (k - 2) * c, eff: (k - 2) / k},
+    {id: "RAID 10", f: "k ÷ 2 × C", min: 4, even: true, tol: "1 sicher, max. 1 je Spiegelpaar (bis " + Math.floor(k / 2) + ")", net: k / 2 * c, eff: 0.5}
+  ];
+  var conv = CONV[u], rows = "";
+  L.forEach(function (x) {
+    var bad = k < x.min ? "braucht mind. " + x.min + " Platten" : (x.even && k % 2 ? "braucht eine gerade Anzahl" : "");
+    rows += "<tr" + (bad ? ' class="off"' : "") + "><td><strong>" + x.id + "</strong></td><td>" + x.f + "</td><td>" + x.min + (x.even ? ", gerade" : "") + "</td><td>" +
+      (bad ? "–" : x.tol) + "</td><td>" + (bad ? bad : "<strong>" + fmt(x.net) + " " + u + "</strong>") + "</td><td>" +
+      (bad || !conv ? "–" : fmt(x.net * conv[1], 2) + " " + conv[0]) + "</td><td>" + (bad ? "–" : fmt(x.eff * 100, 1) + " %") + "</td></tr>";
+  });
+  var steps = [];
+  if (s > 0) steps.push("Hot-Spares abziehen: " + n + " − " + s + " = <b>" + k + " Platten</b> im RAID (k). Hot-Spares zählen nicht zur Nettokapazität.");
+  else steps.push("Alle " + n + " Platten bilden das RAID: k = " + k + ".");
+  steps.push("Plattengröße C = " + fmt(c) + " " + u + (conv ? " (= " + fmt(c * conv[1], 3) + " " + conv[0] + ")" : "") + ".");
+  steps.push("Formel des RAID-Levels anwenden, z. B. RAID 6: (k − 2) × C = (" + k + " − 2) × " + fmt(c) + " " + u + " = " + (k >= 4 ? "<b>" + fmt((k - 2) * c) + " " + u + "</b>" : "nicht möglich (zu wenige Platten)") + ".");
+  out.innerHTML = '<p class="big">' + n + " Platten à " + fmt(c) + " " + u + (s > 0 ? " · davon " + s + " Hot-Spare" + (s > 1 ? "s" : "") : "") + "</p>" +
+    '<div class="table-wrap"><table><thead><tr><th>Level</th><th>Formel</th><th>Mind. Platten</th><th>Verkraftet Ausfälle</th><th>Netto</th><th>Umgerechnet</th><th>Nutzanteil</th></tr></thead><tbody>' +
+    rows + "</tbody></table></div><h4>Rechenweg</h4><ol>" + steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
+}
+function rdExample(n, c, u, s) { $("rd-n").value = n; $("rd-size").value = c; $("rd-unit").value = u; $("rd-spare").value = s; renderRaid(); }
+["rd-n", "rd-size", "rd-unit", "rd-spare"].forEach(function (id) { $(id).addEventListener("input", renderRaid); $(id).addEventListener("change", renderRaid); });
+renderRaid();
+
+</script>
+</body>
+</html>
