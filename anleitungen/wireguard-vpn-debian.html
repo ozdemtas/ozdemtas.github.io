@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WireGuard-VPN auf Debian einrichten – Fernzugriff ins Lab | Özdem Tas</title>
+<meta name="description" content="Schritt für Schritt: WireGuard-Server auf Debian 13 mit Split-Tunnel ins Lab-Netz, Clients für Windows, macOS und Linux, Geräte ohne Neustart hinzufügen – mit Fehlerbehebung.">
+<meta name="author" content="Özdem Tas">
+<link rel="canonical" href="https://ozdemtas.github.io/anleitungen/wireguard-vpn-debian.html">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<meta property="og:type" content="article">
+<meta property="og:title" content="WireGuard-VPN auf Debian einrichten – Fernzugriff ins Lab | Özdem Tas">
+<meta property="og:description" content="Schritt für Schritt: WireGuard-Server auf Debian 13 mit Split-Tunnel ins Lab-Netz, Clients für Windows, macOS und Linux, Geräte ohne Neustart hinzufügen – mit Fehlerbehebung.">
+<meta property="og:url" content="https://ozdemtas.github.io/anleitungen/wireguard-vpn-debian.html">
+<meta property="og:locale" content="de_DE">
+<link rel="stylesheet" href="/lernskript/skript.css?v=2">
+<link rel="stylesheet" href="/tipps/tipps.css?v=1">
+<link rel="stylesheet" href="/anleitungen/anleitungen.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "WireGuard-VPN auf Debian einrichten", "description": "Schritt für Schritt: WireGuard-Server auf Debian 13 mit Split-Tunnel ins Lab-Netz, Clients für Windows, macOS und Linux, Geräte ohne Neustart hinzufügen – mit Fehlerbehebung.", "url": "https://ozdemtas.github.io/anleitungen/wireguard-vpn-debian.html", "inLanguage": "de", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "publisher": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "proficiencyLevel": "Beginner", "timeRequired": "PT30M", "keywords": "WireGuard, VPN, Debian, Fernzugriff, Split-Tunnel", "isPartOf": {"@type": "CollectionPage", "name": "Anleitungen", "url": "https://ozdemtas.github.io/anleitungen/"}, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Özdem Tas", "item": "https://ozdemtas.github.io/de/"}, {"@type": "ListItem", "position": 2, "name": "Anleitungen", "item": "https://ozdemtas.github.io/anleitungen/"}, {"@type": "ListItem", "position": 3, "name": "WireGuard-VPN auf Debian einrichten", "item": "https://ozdemtas.github.io/anleitungen/wireguard-vpn-debian.html"}]}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/de/">Özdem Tas</a>
+  <a class="brand-sub" href="/lernskript/">FISI AP2 Lernskript</a>
+  <a class="brand-sub" href="/tipps/">IT-Tipps &amp; Tools</a>
+  <a class="brand-sub" href="/anleitungen/">Anleitungen</a>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details class="toc" open>
+<summary>Inhalt</summary>
+<ul><li><a class="start" href="/anleitungen/">Übersicht</a></li></ul>
+<div class="grp">Lab aufbauen</div><ul>
+<li><a href="/anleitungen/proxmox-nat-netzwerk.html">1 · Lab-Netz mit NAT</a></li>
+<li><a href="/anleitungen/proxmox-cloud-init-vorlage.html">2 · VM-Vorlage mit cloud-init</a></li>
+<li><a class="active" href="/anleitungen/wireguard-vpn-debian.html">3 · WireGuard-VPN</a></li>
+<li><a href="/anleitungen/proxmox-firewall-aktivieren.html">4 · Firewall ohne Aussperren</a></li>
+</ul>
+<div class="grp">Notfall</div><ul>
+<li><a href="/anleitungen/root-passwort-zuruecksetzen.html">5 · Root-Passwort zurücksetzen</a></li>
+</ul><div class="grp">Mehr</div><ul><li><a href="/de/proxmox-lab.html">Projekt: Proxmox-Lab</a></li><li><a href="/lernskript/">FISI AP2 Lernskript</a></li><li><a href="/tipps/">IT-Tipps &amp; Tools</a></li><li><a href="/de/">Website von Özdem Tas</a></li></ul>
+</details>
+</aside>
+<main>
+<div class="crumbs"><a href="/de/">Website</a> / <a href="/anleitungen/">Anleitungen</a> / 3 · WireGuard-VPN</div>
+
+<h1>WireGuard-VPN auf Debian einrichten</h1>
+<p class="lead">Sicherer Fernzugriff ins Lab: Ein einziger UDP-Port ist offen, dahinter erreichst du alle Lab-VMs, als wärst du vor Ort.</p>
+<p class="chips"><span>Niveau: Einsteiger</span><span>Zeit: ca. 30 Minuten</span><span>Grundlage: Debian 13, WireGuard (wg-quick)</span><span>Stand: Dezember 2026</span></p>
+<div class="box box-uebung"><div class="box-label">Problem</div><p>Deine Lab-VMs liegen in einem privaten Netz und sind von außen nicht erreichbar – gut für die Sicherheit, schlecht für die Arbeit von zu Hause. Einzelne SSH-Ports ins Internet zu öffnen ist unsicher und unübersichtlich.</p></div>
+<div class="box box-aufgabe"><div class="box-label">Lösung</div><p>Ein WireGuard-Server in einer kleinen Debian-VM im Lab-Netz. Dein Laptop baut einen verschlüsselten Tunnel auf. Nur der Lab-Verkehr läuft durch den Tunnel (<em>Split-Tunnel</em>), dein normales Internet bleibt unverändert.</p></div>
+
+<h2>Voraussetzungen</h2>
+<ul>
+<li>Debian-13-VM im Lab-Netz, hier <code>10.10.10.5</code> – z. B. aus der Vorlage in <a href="/anleitungen/proxmox-cloud-init-vorlage.html">Anleitung 2</a></li>
+<li>Weiterleitung von <strong>UDP 51820</strong> auf diese VM: beim Proxmox-Host mit DNAT (<a href="/anleitungen/proxmox-nat-netzwerk.html#schritt-7">Anleitung 1, Schritt 7</a>), zu Hause als Portfreigabe im Router</li>
+<li>Laptop mit der WireGuard-App (<a href="https://www.wireguard.com/install/" rel="noopener">wireguard.com/install</a>) oder Linux</li>
+<li>Befehle als root ausführen (<code>sudo -i</code>)</li>
+</ul>
+<p class="small">Gelb markierte Stellen wie <mark class="ph">«Platzhalter»</mark> ersetzt du durch deine Werte. Alle anderen Zeilen kannst du so kopieren.</p>
+<div class="table-wrap"><table class=""><thead><tr><th>Beispielwert</th><th>Bedeutung</th></tr></thead><tbody><tr><td>10.8.0.0/24</td><td>VPN-Netz: Server 10.8.0.1, Laptop 10.8.0.2</td></tr><tr><td>10.10.10.0/24</td><td>Lab-Netz hinter dem Server</td></tr><tr><td>198.51.100.10:51820</td><td>öffentliche IP und Port, unter denen der Server erreichbar ist</td></tr></tbody></table></div>
+
+<h2 class="part">Teil A – Server (Debian-VM)</h2>
+<h2 id="schritt-1" class="step"><span class="n">1</span>Installieren</h2>
+<div class="code"><div class="code-head"><span>WireGuard-VM · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>apt update
+apt install -y wireguard iptables</code></pre></div>
+
+<h2 id="schritt-2" class="step"><span class="n">2</span>Weiterleitung einschalten</h2>
+
+<div class="code"><div class="code-head"><span>WireGuard-VM · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>echo 'net.ipv4.ip_forward = 1' &gt; /etc/sysctl.d/99-wireguard.conf
+sysctl -p /etc/sysctl.d/99-wireguard.conf</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>net.ipv4.ip_forward = 1</code></pre></div>
+<div class="box box-blick"><div class="box-label">Debian 13</div><p>Seit Debian 13 wird <code>/etc/sysctl.conf</code> nicht mehr ausgewertet. Eigene Einstellungen gehören in eine Datei unter <code>/etc/sysctl.d/</code> – genau das macht der Befehl.</p></div>
+
+<h2 id="schritt-3" class="step"><span class="n">3</span>Schlüsselpaar erzeugen</h2>
+
+<div class="code"><div class="code-head"><span>WireGuard-VM · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>cd /etc/wireguard
+umask 077
+wg genkey | tee server.key | wg pubkey &gt; server.pub
+cat server.pub</code></pre></div>
+<p>Die Ausgabe ist der <strong>öffentliche Schlüssel</strong> des Servers – den brauchst du gleich für den Laptop. <code>umask 077</code> sorgt dafür, dass nur root die Schlüsseldateien lesen kann. Der private Schlüssel <code>server.key</code> verlässt den Server nie.</p>
+
+<h2 id="schritt-4" class="step"><span class="n">4</span>Konfiguration schreiben</h2>
+
+<p>Den ganzen Block auf einmal kopieren. Er erkennt deine Netzwerkkarte selbst und setzt den privaten Schlüssel automatisch ein:</p>
+<div class="code"><div class="code-head"><span>WireGuard-VM · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>UPLINK=$(ip route show default | grep -oP 'dev \K\S+')
+echo "$UPLINK"
+cat &gt; /etc/wireguard/wg0.conf &lt;&lt;EOF
+[Interface]
+Address = 10.8.0.1/24
+ListenPort = 51820
+PrivateKey = $(cat /etc/wireguard/server.key)
+PostUp   = iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o $UPLINK -j MASQUERADE
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o $UPLINK -j MASQUERADE
+EOF
+chmod 600 /etc/wireguard/wg0.conf</code></pre></div>
+<p>Die erste Ausgabe ist der Name deiner Netzwerkkarte (z. B. <code>ens18</code>). Ist sie leer, fehlt die Standardroute der VM – dann zuerst deren Netzwerk prüfen.</p>
+<div class="box box-begriffe"><div class="box-label">Warum MASQUERADE?</div><p>Die Lab-VMs kennen das VPN-Netz 10.8.0.0/24 nicht und würden ihre Antworten an ihr Gateway schicken – dort gehen sie verloren. Durch das Masquerading sehen sie stattdessen die IP des WireGuard-Servers als Absender und antworten ihm.</p></div>
+
+<h2 id="schritt-5" class="step"><span class="n">5</span>Starten und beim Booten aktivieren</h2>
+
+<div class="code"><div class="code-head"><span>WireGuard-VM · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>systemctl enable --now wg-quick@wg0
+wg show</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>interface: wg0
+  public key: (dein server.pub)
+  private key: (hidden)
+  listening port: 51820</code></pre></div>
+
+<h2 class="part">Teil B – Laptop</h2>
+<h2 id="schritt-6" class="step"><span class="n">6</span>Tunnel auf dem Laptop anlegen</h2>
+
+<h3>Windows oder macOS (App)</h3>
+<p>WireGuard-App → <em>Tunnel hinzufügen</em> → <em>Leeren Tunnel hinzufügen</em> (englisch: <em>Add empty tunnel</em>). Die App erzeugt das Schlüsselpaar selbst und zeigt oben den <strong>öffentlichen Schlüssel</strong> an – den kopierst du für Schritt 7. Füge <strong>unter</strong> der vorhandenen <code>PrivateKey</code>-Zeile ein (die Zeile selbst nicht ändern):</p>
+<div class="code"><div class="code-head"><span>WireGuard-App · unter PrivateKey einfügen</span><button class="copy" type="button">Kopieren</button></div><pre><code>Address = 10.8.0.2/32
+
+[Peer]
+PublicKey = <mark class="ph">«Inhalt von server.pub»</mark>
+Endpoint = 198.51.100.10:51820
+AllowedIPs = 10.8.0.0/24, 10.10.10.0/24
+PersistentKeepalive = 25</code></pre></div>
+<h3>Linux</h3>
+<div class="code"><div class="code-head"><span>Laptop · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>apt install -y wireguard
+cd /etc/wireguard
+umask 077
+wg genkey | tee laptop.key | wg pubkey &gt; laptop.pub
+cat laptop.pub</code></pre></div>
+<p>Die Ausgabe ist der öffentliche Schlüssel des Laptops (für Schritt 7). Dann die Konfiguration schreiben:</p>
+<div class="code"><div class="code-head"><span>Laptop · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>SERVER_PUB='<mark class="ph">«Inhalt von server.pub»</mark>'
+cat &gt; /etc/wireguard/wg0.conf &lt;&lt;EOF
+[Interface]
+Address = 10.8.0.2/32
+PrivateKey = $(cat /etc/wireguard/laptop.key)
+
+[Peer]
+PublicKey = $SERVER_PUB
+Endpoint = 198.51.100.10:51820
+AllowedIPs = 10.8.0.0/24, 10.10.10.0/24
+PersistentKeepalive = 25
+EOF
+chmod 600 /etc/wireguard/wg0.conf</code></pre></div>
+<div class="table-wrap"><table class=""><thead><tr><th>Zeile</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>Endpoint</code></td><td>öffentliche IP (oder DNS-Name) und Port des Servers</td></tr><tr><td><code>AllowedIPs</code></td><td>nur diese Netze gehen durch den Tunnel – VPN-Netz und Lab-Netz</td></tr><tr><td><code>PersistentKeepalive = 25</code></td><td>hält die Verbindung durch NAT-Router offen</td></tr></tbody></table></div>
+
+<h2 id="schritt-7" class="step"><span class="n">7</span>Laptop beim Server eintragen</h2>
+
+<p>Zurück auf dem Server. Den öffentlichen Schlüssel des Laptops einsetzen:</p>
+<div class="code"><div class="code-head"><span>WireGuard-VM · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>CLIENT_PUB='<mark class="ph">«öffentlicher Schlüssel des Laptops»</mark>'
+cat &gt;&gt; /etc/wireguard/wg0.conf &lt;&lt;EOF
+
+[Peer]
+# Laptop
+PublicKey = $CLIENT_PUB
+AllowedIPs = 10.8.0.2/32
+EOF
+wg syncconf wg0 &lt;(wg-quick strip wg0)</code></pre></div>
+<p><code>wg syncconf</code> lädt neue Geräte, ohne bestehende Verbindungen zu trennen. Jedes weitere Gerät bekommt einen eigenen Schlüssel und die nächste IP (10.8.0.3/32 usw.).</p>
+
+<h2 id="schritt-8" class="step"><span class="n">8</span>Verbinden und prüfen</h2>
+
+<p>In der App <em>Aktivieren</em> klicken – unter Linux:</p>
+<div class="code"><div class="code-head"><span>Laptop · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>wg-quick up wg0</code></pre></div>
+<p>Dann vom Laptop aus:</p>
+<div class="code"><div class="code-head"><span>Laptop</span><button class="copy" type="button">Kopieren</button></div><pre><code>ping -c 3 10.8.0.1
+ping -c 3 10.10.10.21
+ssh admin@10.10.10.21</code></pre></div>
+<p>Auf dem Server zeigt <code>wg show</code> den Laptop mit einem aktuellen Handshake:</p>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>peer: (öffentlicher Schlüssel des Laptops)
+  endpoint: 203.0.113.50:51413
+  allowed ips: 10.8.0.2/32
+  latest handshake: 12 seconds ago
+  transfer: 1.48 KiB received, 1.38 KiB sent</code></pre></div>
+
+<h2 id="fehler">Fehlerbehebung</h2>
+<div class="table-wrap"><table class=""><thead><tr><th>Symptom</th><th>Ursache</th><th>Lösung</th></tr></thead><tbody><tr><td>Kein <code>latest handshake</code></td><td>UDP 51820 kommt nicht an, falscher Endpoint oder vertauschte Schlüssel</td><td>Portweiterleitung prüfen; Server braucht den <em>öffentlichen</em> Schlüssel des Laptops und umgekehrt</td></tr><tr><td>Handshake ok, 10.8.0.1 antwortet, Lab-VMs nicht</td><td>Weiterleitung aus, MASQUERADE fehlt oder AllowedIPs ohne Lab-Netz</td><td>auf dem Server <code>sysctl net.ipv4.ip_forward</code> und <code>iptables -t nat -S POSTROUTING</code>; AllowedIPs am Laptop prüfen</td></tr><tr><td>Linux: <code>resolvconf: command not found</code></td><td>eine <code>DNS =</code>-Zeile in der Konfiguration</td><td>Zeile entfernen – für dieses Szenario nicht nötig</td></tr><tr><td>Warnung <code>is world accessible</code></td><td>Konfigurationsdatei für alle lesbar</td><td><code>chmod 600 /etc/wireguard/wg0.conf</code></td></tr><tr><td>Lab-VMs unerreichbar, obwohl alles stimmt</td><td>Lab-Netz und Netz am Laptop überschneiden sich (z. B. beide 192.168.178.0/24)</td><td>für das Lab ein seltenes Netz wie 10.10.10.0/24 wählen</td></tr></tbody></table></div>
+
+<div class="box box-fallen"><div class="box-label">Sicherheit</div><p>Private Schlüssel nie weitergeben oder per Chat verschicken – jedes Gerät erzeugt seinen eigenen. Ein Gerät sperren: seinen <code>[Peer]</code>-Block auf dem Server löschen und <code>wg syncconf</code> aus Schritt 7 erneut ausführen.</p></div>
+
+<h2>Weiterführend</h2>
+<ul>
+<li><a href="https://www.wireguard.com/quickstart/" rel="noopener">WireGuard Quick Start</a> · <a href="https://manpages.debian.org/trixie/wireguard-tools/wg.8.en.html" rel="noopener">Handbuchseite wg(8)</a></li>
+<li><a href="https://www.debian.org/releases/trixie/release-notes/" rel="noopener">Debian-13-Release-Notes</a> (Abschnitt zu <code>/etc/sysctl.conf</code>)</li>
+<li>Prüfungswissen dazu: <a href="/lernskript/kapitel-17-firewall-dmz-vpn.html">Lernskript Kapitel 17 – Firewall, DMZ, VPN</a> · <a href="/lernskript/kapitel-14-kryptografie-pki-tls.html">Kapitel 14 – Kryptografie</a></li>
+</ul>
+
+<nav class="pager"><a class="prev" href="/anleitungen/proxmox-cloud-init-vorlage.html">← 2 · VM-Vorlage mit cloud-init</a><a class="next" href="/anleitungen/proxmox-firewall-aktivieren.html">4 · Firewall ohne Aussperren →</a></nav>
+<footer class="foot">
+<p>© Özdem Tas · Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a> – teilen erlaubt mit Namensnennung, nicht kommerziell. Angaben ohne Gewähr, Nutzung auf eigene Verantwortung.</p>
+<p><a href="/de/">Website</a> · <a href="/anleitungen/">Anleitungen</a> · <a href="/lernskript/">Lernskript</a> · <a href="/tipps/">IT-Tipps</a> · <a href="https://www.linkedin.com/in/oezdem-tas">LinkedIn</a> · <a href="https://www.xing.com/profile/Oezdem_Tas">XING</a> · <a href="https://github.com/ozdemtas">GitHub</a></p>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+function copyText(t,done){
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb(t,done);});}else{fb(t,done);}
+}
+function fb(t,done){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';
+ document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(a);}
+document.querySelectorAll('.code button.copy').forEach(function(b){
+ b.addEventListener('click',function(){var c=b.closest('.code').querySelector('code');
+  copyText(c.textContent,function(){b.textContent='Kopiert \u2713';b.classList.add('ok');
+   setTimeout(function(){b.textContent='Kopieren';b.classList.remove('ok');},1600);});});});
+var d=document.querySelector('.toc');if(d&&window.innerWidth<900){d.removeAttribute('open');}
+})();
+</script>
+</body>
+</html>

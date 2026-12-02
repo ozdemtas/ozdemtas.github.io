@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxmox-Firewall aktivieren, ohne sich auszusperren – Anleitung | Özdem Tas</title>
+<meta name="description" content="Schritt für Schritt: Proxmox-VE-Firewall sicher einschalten – Absender-IP prüfen, IPSet management anlegen, Notausschalter per systemd-run, richtig testen und Fehler beheben.">
+<meta name="author" content="Özdem Tas">
+<link rel="canonical" href="https://ozdemtas.github.io/anleitungen/proxmox-firewall-aktivieren.html">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Proxmox-Firewall aktivieren, ohne sich auszusperren – Anleitung | Özdem Tas">
+<meta property="og:description" content="Schritt für Schritt: Proxmox-VE-Firewall sicher einschalten – Absender-IP prüfen, IPSet management anlegen, Notausschalter per systemd-run, richtig testen und Fehler beheben.">
+<meta property="og:url" content="https://ozdemtas.github.io/anleitungen/proxmox-firewall-aktivieren.html">
+<meta property="og:locale" content="de_DE">
+<link rel="stylesheet" href="/lernskript/skript.css?v=2">
+<link rel="stylesheet" href="/tipps/tipps.css?v=1">
+<link rel="stylesheet" href="/anleitungen/anleitungen.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Proxmox-Firewall aktivieren, ohne sich auszusperren", "description": "Schritt für Schritt: Proxmox-VE-Firewall sicher einschalten – Absender-IP prüfen, IPSet management anlegen, Notausschalter per systemd-run, richtig testen und Fehler beheben.", "url": "https://ozdemtas.github.io/anleitungen/proxmox-firewall-aktivieren.html", "inLanguage": "de", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "publisher": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "proficiencyLevel": "Beginner", "timeRequired": "PT15M", "keywords": "Proxmox VE, Firewall, IPSet, systemd-run, Fernwartung", "isPartOf": {"@type": "CollectionPage", "name": "Anleitungen", "url": "https://ozdemtas.github.io/anleitungen/"}, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Özdem Tas", "item": "https://ozdemtas.github.io/de/"}, {"@type": "ListItem", "position": 2, "name": "Anleitungen", "item": "https://ozdemtas.github.io/anleitungen/"}, {"@type": "ListItem", "position": 3, "name": "Proxmox-Firewall aktivieren, ohne sich auszusperren", "item": "https://ozdemtas.github.io/anleitungen/proxmox-firewall-aktivieren.html"}]}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/de/">Özdem Tas</a>
+  <a class="brand-sub" href="/lernskript/">FISI AP2 Lernskript</a>
+  <a class="brand-sub" href="/tipps/">IT-Tipps &amp; Tools</a>
+  <a class="brand-sub" href="/anleitungen/">Anleitungen</a>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details class="toc" open>
+<summary>Inhalt</summary>
+<ul><li><a class="start" href="/anleitungen/">Übersicht</a></li></ul>
+<div class="grp">Lab aufbauen</div><ul>
+<li><a href="/anleitungen/proxmox-nat-netzwerk.html">1 · Lab-Netz mit NAT</a></li>
+<li><a href="/anleitungen/proxmox-cloud-init-vorlage.html">2 · VM-Vorlage mit cloud-init</a></li>
+<li><a href="/anleitungen/wireguard-vpn-debian.html">3 · WireGuard-VPN</a></li>
+<li><a class="active" href="/anleitungen/proxmox-firewall-aktivieren.html">4 · Firewall ohne Aussperren</a></li>
+</ul>
+<div class="grp">Notfall</div><ul>
+<li><a href="/anleitungen/root-passwort-zuruecksetzen.html">5 · Root-Passwort zurücksetzen</a></li>
+</ul><div class="grp">Mehr</div><ul><li><a href="/de/proxmox-lab.html">Projekt: Proxmox-Lab</a></li><li><a href="/lernskript/">FISI AP2 Lernskript</a></li><li><a href="/tipps/">IT-Tipps &amp; Tools</a></li><li><a href="/de/">Website von Özdem Tas</a></li></ul>
+</details>
+</aside>
+<main>
+<div class="crumbs"><a href="/de/">Website</a> / <a href="/anleitungen/">Anleitungen</a> / 4 · Firewall ohne Aussperren</div>
+
+<h1>Proxmox-Firewall aktivieren, ohne sich auszusperren</h1>
+<p class="lead">Mit IPSet, automatischem Notausschalter und dem richtigen Test bleibt dein Zugang erhalten – auch bei einem entfernten Server.</p>
+<p class="chips"><span>Niveau: Fortgeschrittene Einsteiger</span><span>Zeit: ca. 15 Minuten</span><span>Grundlage: Proxmox VE 9, offizielle Firewall-Doku</span><span>Stand: Dezember 2026</span></p>
+<div class="box box-uebung"><div class="box-label">Problem</div><p>Die Proxmox-Firewall ist ab Werk aus. Schaltest du sie ein, blockiert sie eingehenden Verkehr zum Host – erlaubt bleiben Weboberfläche und SSH nur aus dem <strong>automatisch erkannten lokalen Netz</strong>. Kommst du von woanders (gemieteter Server, VPN, anderes Netz), bist du sofort ausgesperrt.</p></div>
+<div class="box box-aufgabe"><div class="box-label">Lösung</div><p>Vorher festlegen, von welchen Adressen du administrierst (IPSet <code>management</code>), einen Notausschalter mit Zeitschaltung setzen, aktivieren – und mit <strong>neuen</strong> Verbindungen testen.</p></div>
+
+<h2>Voraussetzungen</h2>
+<ul>
+<li>Proxmox VE, per <strong>SSH</strong> verbunden (nicht über die Shell in der Weboberfläche – Schritt 1 braucht SSH)</li>
+<li>Am besten zusätzlich ein Konsolenzugang (IPMI/KVM oder Monitor) als letzte Rettung</li>
+</ul>
+<p class="small">Gelb markierte Stellen wie <mark class="ph">«Platzhalter»</mark> ersetzt du durch deine Werte. Alle anderen Zeilen kannst du so kopieren.</p>
+
+<h2 id="schritt-1" class="step"><span class="n">1</span>Herausfinden, wie der Host dich sieht</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root (per SSH)</span><button class="copy" type="button">Kopieren</button></div><pre><code>echo "$SSH_CLIENT"
+pve-firewall localnet</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>203.0.113.25 51022 22
+local hostname: pve
+local IP address: 198.51.100.10
+network auto detect: 198.51.100.0/24
+using detected local_network: 198.51.100.0/24</code></pre></div>
+<p>Die erste Adresse ist <strong>deine Absender-IP</strong> aus Sicht des Hosts. Die letzte Zeile zeigt das „lokale Netz“, das die Firewall von selbst erlaubt. Liegt deine IP nicht darin, würdest du ausgesperrt.</p>
+<div class="box box-begriffe"><div class="box-label">Über das VPN aus Anleitung 3?</div><p>Dann siehst du hier <code>10.10.10.5</code> – die IP der WireGuard-VM. Durch ihr Masquerading kommen alle VPN-Nutzer mit dieser Adresse beim Host an. Genau diese IP gehört dann ins IPSet.</p></div>
+
+<h2 id="schritt-2" class="step"><span class="n">2</span>IPSet „management“ anlegen</h2>
+
+<p>Adressen in diesem IPSet dürfen auf Weboberfläche, SSH und Konsole (VNC/SPICE) zugreifen. Trage die IP aus Schritt 1 ein – hier beispielhaft die WireGuard-VM und eine feste Admin-IP:</p>
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>pvesh create /cluster/firewall/ipset --name management --comment "Admin-Zugriff"
+pvesh create /cluster/firewall/ipset/management --cidr 10.10.10.5 --comment "WireGuard-VM"
+pvesh create /cluster/firewall/ipset/management --cidr <mark class="ph">«deine Admin-IP»</mark> --comment "Admin-PC"
+pvesh get /cluster/firewall/ipset/management</code></pre></div>
+<p>Gleicher Weg in der Weboberfläche: <em>Datacenter (Rechenzentrum) → Firewall → IPSet</em>. Hast du keine feste IP zu Hause, nimm nur die VPN-Adresse – dann administrierst du immer über das VPN.</p>
+
+<h2 id="schritt-3" class="step"><span class="n">3</span>Notausschalter setzen</h2>
+
+<p>Dieser Befehl schaltet die Firewall in 10 Minuten automatisch wieder aus – falls du dich doch aussperrst:</p>
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>systemd-run --on-active=10min --unit=fw-notaus pvesh set /cluster/firewall/options --enable 0
+systemctl list-timers fw-notaus.timer</code></pre></div>
+<p>In der Liste muss <code>fw-notaus.timer</code> mit der verbleibenden Zeit stehen. Schritte 4 bis 6 jetzt zügig erledigen.</p>
+
+<h2 id="schritt-4" class="step"><span class="n">4</span>Firewall einschalten</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>pvesh set /cluster/firewall/options --enable 1
+pve-firewall status</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>Status: enabled/running</code></pre></div>
+<p>Gleicher Weg in der Weboberfläche: <em>Datacenter → Firewall → Optionen → Firewall: Ja</em>.</p>
+
+<h2 id="schritt-5" class="step"><span class="n">5</span>Mit NEUEN Verbindungen testen</h2>
+
+<p>Die offene SSH-Sitzung ist kein Beweis: Bestehende Verbindungen lässt die Firewall immer durch. Teste deshalb neu:</p>
+<ul><li>ein <strong>zweites Terminal</strong> öffnen und neu verbinden:</li></ul>
+<div class="code"><div class="code-head"><span>Dein PC · neues Terminal</span><button class="copy" type="button">Kopieren</button></div><pre><code>ssh root@198.51.100.10</code></pre></div>
+<ul><li>die Weboberfläche in einem <strong>privaten Browserfenster</strong> öffnen und anmelden (<code>https://<mark class="ph">«Host-IP»</mark>:8006</code>)</li></ul>
+
+<h2 id="schritt-6" class="step"><span class="n">6</span>Notausschalter abbrechen</h2>
+
+<p><strong>Nur wenn beide Tests geklappt haben:</strong></p>
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>systemctl stop fw-notaus.timer</code></pre></div>
+<p>Hat ein Test nicht geklappt: nichts tun. Nach Ablauf der 10 Minuten ist die Firewall wieder aus. Dann die IPs aus Schritt 1 und 2 vergleichen und erneut ab Schritt 3 starten.</p>
+
+<div class="box box-blick"><div class="box-label">Gut zu wissen</div><p>Das Einschalten auf Datacenter-Ebene filtert noch keinen VM-Verkehr: Die Firewall der einzelnen VM ist standardmäßig aus und wird pro VM unter <em>VM → Firewall → Optionen</em> eingeschaltet. Nutzt du NAT aus <a href='/anleitungen/proxmox-nat-netzwerk.html#schritt-3'>Anleitung 1</a>, müssen die Conntrack-Zonen-Zeilen aus Schritt 3 gesetzt sein.</p></div>
+
+<h2 id="fehler">Fehlerbehebung</h2>
+<div class="table-wrap"><table class=""><thead><tr><th>Symptom</th><th>Ursache</th><th>Lösung</th></tr></thead><tbody><tr><td>Ausgesperrt, kein Notausschalter gesetzt</td><td>eigene IP fehlt im IPSet</td><td>über Konsole (IPMI/KVM) anmelden und ausschalten: <code>pvesh set /cluster/firewall/options --enable 0</code></td></tr><tr><td>SSH auf eigenem Port (nicht 22) gesperrt</td><td>die Management-Freigabe gilt für die Standardports</td><td>vorher eine eigene Regel für deinen Port mit Quelle <code>+management</code> anlegen</td></tr><tr><td><code>IPSet 'management' already exists</code></td><td>IPSet gibt es schon</td><td>ersten Befehl aus Schritt 2 weglassen, nur Adressen hinzufügen</td></tr><tr><td>Timer-Befehl meldet, die Unit existiert bereits</td><td>alter Notausschalter noch aktiv</td><td><code>systemctl stop fw-notaus.timer</code>, dann neu setzen</td></tr><tr><td>Nach dem Einschalten haben VMs kein Internet mehr</td><td>NAT ohne Conntrack-Zonen</td><td>die <code>CT --zone 1</code>-Zeilen aus <a href="/anleitungen/proxmox-nat-netzwerk.html#schritt-3">Anleitung 1</a> ergänzen</td></tr></tbody></table></div>
+
+<h2>Weiterführend</h2>
+<ul>
+<li><a href="https://pve.proxmox.com/wiki/Firewall" rel="noopener">Proxmox-Doku: Firewall</a> – Standardregeln, IPSets, Aliase, nftables-Variante</li>
+<li>Prüfungswissen dazu: <a href="/lernskript/kapitel-17-firewall-dmz-vpn.html">Lernskript Kapitel 17 – Firewall, DMZ, VPN</a></li>
+</ul>
+
+<nav class="pager"><a class="prev" href="/anleitungen/wireguard-vpn-debian.html">← 3 · WireGuard-VPN</a><a class="next" href="/anleitungen/root-passwort-zuruecksetzen.html">5 · Root-Passwort zurücksetzen →</a></nav>
+<footer class="foot">
+<p>© Özdem Tas · Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a> – teilen erlaubt mit Namensnennung, nicht kommerziell. Angaben ohne Gewähr, Nutzung auf eigene Verantwortung.</p>
+<p><a href="/de/">Website</a> · <a href="/anleitungen/">Anleitungen</a> · <a href="/lernskript/">Lernskript</a> · <a href="/tipps/">IT-Tipps</a> · <a href="https://www.linkedin.com/in/oezdem-tas">LinkedIn</a> · <a href="https://www.xing.com/profile/Oezdem_Tas">XING</a> · <a href="https://github.com/ozdemtas">GitHub</a></p>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+function copyText(t,done){
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb(t,done);});}else{fb(t,done);}
+}
+function fb(t,done){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';
+ document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(a);}
+document.querySelectorAll('.code button.copy').forEach(function(b){
+ b.addEventListener('click',function(){var c=b.closest('.code').querySelector('code');
+  copyText(c.textContent,function(){b.textContent='Kopiert \u2713';b.classList.add('ok');
+   setTimeout(function(){b.textContent='Kopieren';b.classList.remove('ok');},1600);});});});
+var d=document.querySelector('.toc');if(d&&window.innerWidth<900){d.removeAttribute('open');}
+})();
+</script>
+</body>
+</html>

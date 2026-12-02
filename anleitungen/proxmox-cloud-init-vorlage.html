@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxmox: VM-Vorlage mit cloud-init erstellen und klonen – Anleitung | Özdem Tas</title>
+<meta name="description" content="Schritt für Schritt: Debian-13-Cloud-Image als Proxmox-Vorlage einrichten und per cloud-init mit Benutzer, SSH-Schlüssel und fester IP klonen – inklusive Schleife für mehrere VMs.">
+<meta name="author" content="Özdem Tas">
+<link rel="canonical" href="https://ozdemtas.github.io/anleitungen/proxmox-cloud-init-vorlage.html">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Proxmox: VM-Vorlage mit cloud-init erstellen und klonen – Anleitung | Özdem Tas">
+<meta property="og:description" content="Schritt für Schritt: Debian-13-Cloud-Image als Proxmox-Vorlage einrichten und per cloud-init mit Benutzer, SSH-Schlüssel und fester IP klonen – inklusive Schleife für mehrere VMs.">
+<meta property="og:url" content="https://ozdemtas.github.io/anleitungen/proxmox-cloud-init-vorlage.html">
+<meta property="og:locale" content="de_DE">
+<link rel="stylesheet" href="/lernskript/skript.css?v=2">
+<link rel="stylesheet" href="/tipps/tipps.css?v=1">
+<link rel="stylesheet" href="/anleitungen/anleitungen.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Proxmox: VM-Vorlage mit cloud-init erstellen und klonen", "description": "Schritt für Schritt: Debian-13-Cloud-Image als Proxmox-Vorlage einrichten und per cloud-init mit Benutzer, SSH-Schlüssel und fester IP klonen – inklusive Schleife für mehrere VMs.", "url": "https://ozdemtas.github.io/anleitungen/proxmox-cloud-init-vorlage.html", "inLanguage": "de", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "publisher": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "proficiencyLevel": "Beginner", "timeRequired": "PT25M", "keywords": "Proxmox VE, cloud-init, VM-Template, Debian, Automatisierung", "isPartOf": {"@type": "CollectionPage", "name": "Anleitungen", "url": "https://ozdemtas.github.io/anleitungen/"}, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Özdem Tas", "item": "https://ozdemtas.github.io/de/"}, {"@type": "ListItem", "position": 2, "name": "Anleitungen", "item": "https://ozdemtas.github.io/anleitungen/"}, {"@type": "ListItem", "position": 3, "name": "Proxmox: VM-Vorlage mit cloud-init erstellen und klonen", "item": "https://ozdemtas.github.io/anleitungen/proxmox-cloud-init-vorlage.html"}]}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/de/">Özdem Tas</a>
+  <a class="brand-sub" href="/lernskript/">FISI AP2 Lernskript</a>
+  <a class="brand-sub" href="/tipps/">IT-Tipps &amp; Tools</a>
+  <a class="brand-sub" href="/anleitungen/">Anleitungen</a>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details class="toc" open>
+<summary>Inhalt</summary>
+<ul><li><a class="start" href="/anleitungen/">Übersicht</a></li></ul>
+<div class="grp">Lab aufbauen</div><ul>
+<li><a href="/anleitungen/proxmox-nat-netzwerk.html">1 · Lab-Netz mit NAT</a></li>
+<li><a class="active" href="/anleitungen/proxmox-cloud-init-vorlage.html">2 · VM-Vorlage mit cloud-init</a></li>
+<li><a href="/anleitungen/wireguard-vpn-debian.html">3 · WireGuard-VPN</a></li>
+<li><a href="/anleitungen/proxmox-firewall-aktivieren.html">4 · Firewall ohne Aussperren</a></li>
+</ul>
+<div class="grp">Notfall</div><ul>
+<li><a href="/anleitungen/root-passwort-zuruecksetzen.html">5 · Root-Passwort zurücksetzen</a></li>
+</ul><div class="grp">Mehr</div><ul><li><a href="/de/proxmox-lab.html">Projekt: Proxmox-Lab</a></li><li><a href="/lernskript/">FISI AP2 Lernskript</a></li><li><a href="/tipps/">IT-Tipps &amp; Tools</a></li><li><a href="/de/">Website von Özdem Tas</a></li></ul>
+</details>
+</aside>
+<main>
+<div class="crumbs"><a href="/de/">Website</a> / <a href="/anleitungen/">Anleitungen</a> / 2 · VM-Vorlage mit cloud-init</div>
+
+<h1>Proxmox: VM-Vorlage mit cloud-init erstellen und klonen</h1>
+<p class="lead">Einmal eine Vorlage bauen – danach ist jede neue Linux-VM mit Benutzer, SSH-Schlüssel und IP-Adresse in unter einer Minute startklar.</p>
+<p class="chips"><span>Niveau: Einsteiger</span><span>Zeit: ca. 25 Minuten</span><span>Grundlage: Proxmox VE 9, Debian-13-Cloud-Image</span><span>Stand: Dezember 2026</span></p>
+<div class="box box-uebung"><div class="box-label">Problem</div><p>Jede VM per ISO zu installieren dauert und du klickst jedes Mal dieselben Einstellungen. Für ein Lab mit mehreren gleichen VMs ist das langsam und fehleranfällig.</p></div>
+<div class="box box-aufgabe"><div class="box-label">Lösung</div><p>Ein offizielles <strong>Cloud-Image</strong> von Debian wird zur Proxmox-<strong>Vorlage</strong> (Template). Beim Klonen übergibt Proxmox Benutzer, SSH-Schlüssel und IP über ein kleines cloud-init-Laufwerk – die VM richtet sich beim ersten Start selbst ein.</p></div>
+
+<h2>Voraussetzungen</h2>
+<ul>
+<li>Proxmox VE mit Root-Shell und Internetzugang</li>
+<li>Ein SSH-Schlüsselpaar auf deinem PC (Schritt 1)</li>
+<li>Eine Bridge für die VMs – hier <code>vmbr1</code> aus <a href="/anleitungen/proxmox-nat-netzwerk.html">Anleitung 1</a> (oder <code>vmbr0</code>)</li>
+</ul>
+<p class="small">Gelb markierte Stellen wie <mark class="ph">«Platzhalter»</mark> ersetzt du durch deine Werte. Alle anderen Zeilen kannst du so kopieren.</p>
+<div class="table-wrap"><table class=""><thead><tr><th>Beispielwert</th><th>Bedeutung</th></tr></thead><tbody><tr><td>9000 · debian13-vorlage</td><td>VM-ID und Name der Vorlage (hohe ID, damit sie in der Liste auffällt)</td></tr><tr><td>101 · lab-debian-01 · 10.10.10.21</td><td>erster Klon</td></tr><tr><td>admin</td><td>Benutzer, den cloud-init anlegt</td></tr><tr><td>local-lvm</td><td>Speicher für die Festplatten (Standard bei ext4/LVM-Installation)</td></tr></tbody></table></div>
+
+<h2 id="schritt-1" class="step"><span class="n">1</span>SSH-Schlüssel auf den Host kopieren</h2>
+
+<p>Auf <strong>deinem PC</strong> (Windows-PowerShell, macOS oder Linux). Den ersten Befehl nur, wenn du noch keinen Schlüssel hast – alle Fragen mit <kbd>Enter</kbd> bestätigen oder eine Passphrase setzen.</p>
+<div class="code"><div class="code-head"><span>Dein PC</span><button class="copy" type="button">Kopieren</button></div><pre><code>ssh-keygen -t ed25519
+scp ~/.ssh/id_ed25519.pub root@198.51.100.10:/root/admin.pub</code></pre></div>
+<p>Jetzt liegt dein <strong>öffentlicher</strong> Schlüssel als <code>/root/admin.pub</code> auf dem Host. Der private Schlüssel bleibt auf deinem PC.</p>
+
+<h2 id="schritt-2" class="step"><span class="n">2</span>Speichername prüfen</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>pvesm status</code></pre></div>
+<p>Steht dort kein <code>local-lvm</code> (bei ZFS-Installationen heißt er meist <code>local-zfs</code>), ersetzt du ihn in Schritt 4 durch deinen Namen.</p>
+
+<h2 id="schritt-3" class="step"><span class="n">3</span>Cloud-Image laden und Prüfsumme kontrollieren</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>cd /root
+wget https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2
+wget https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS
+sha512sum --ignore-missing -c SHA512SUMS</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>debian-13-genericcloud-amd64.qcow2: OK</code></pre></div>
+<p>Steht dort <code>OK</code>, ist die Datei vollständig und unverändert. <em>genericcloud</em> ist die schlanke Variante für virtuelle Maschinen.</p>
+
+<h2 id="schritt-4" class="step"><span class="n">4</span>VM für die Vorlage anlegen</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>qm create 9000 --name debian13-vorlage --ostype l26 --memory 2048 --cores 2 --net0 virtio,bridge=vmbr1 --scsihw virtio-scsi-pci
+qm set 9000 --scsi0 local-lvm:0,import-from=/root/debian-13-genericcloud-amd64.qcow2
+qm set 9000 --ide2 local-lvm:cloudinit
+qm set 9000 --boot order=scsi0
+qm set 9000 --serial0 socket --vga serial0</code></pre></div>
+<div class="table-wrap"><table class=""><thead><tr><th>Option</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>--scsihw virtio-scsi-pci</code></td><td>schneller, virtueller Festplatten-Controller</td></tr><tr><td><code>import-from=…</code></td><td>übernimmt das Cloud-Image als Festplatte <code>scsi0</code></td></tr><tr><td><code>--ide2 …:cloudinit</code></td><td>kleines Laufwerk, über das Proxmox Benutzer, Schlüssel und IP übergibt</td></tr><tr><td><code>--boot order=scsi0</code></td><td>nur von dieser Festplatte starten</td></tr><tr><td><code>--serial0 socket --vga serial0</code></td><td>Bildschirmausgabe über die serielle Konsole – Cloud-Images sind darauf ausgelegt</td></tr></tbody></table></div>
+
+<h2 id="schritt-5" class="step"><span class="n">5</span>Standardwerte setzen und Festplatte vergrößern</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>qm set 9000 --ciuser admin --sshkeys /root/admin.pub --ipconfig0 ip=dhcp
+qm disk resize 9000 scsi0 20G</code></pre></div>
+<p>Das Image ist nur wenige GB groß. Nach dem Vergrößern auf 20 GB erweitert cloud-init die Partition beim ersten Start automatisch. <code>ip=dhcp</code> ist nur der Standard – jeder Klon bekommt gleich eine eigene feste IP.</p>
+
+<h2 id="schritt-6" class="step"><span class="n">6</span>In eine Vorlage umwandeln</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>qm template 9000</code></pre></div>
+<p>Eine Vorlage lässt sich nicht mehr starten, nur noch klonen. Ab jetzt ändert sie sich nicht mehr versehentlich.</p>
+
+<h2 id="schritt-7" class="step"><span class="n">7</span>Klonen, IP vergeben, starten</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>qm clone 9000 101 --name lab-debian-01 --full
+qm set 101 --ipconfig0 ip=10.10.10.21/24,gw=10.10.10.1 --nameserver 9.9.9.9
+qm start 101</code></pre></div>
+<p><code>--full</code> erzeugt eine unabhängige Kopie. Ohne <code>--full</code> legt Proxmox bei Vorlagen einen <em>Linked Clone</em> an: schneller und platzsparend, aber die Vorlage kann dann nicht gelöscht werden, solange der Klon existiert.</p>
+<div class="box box-blick"><div class="box-label">Mehrere VMs auf einmal</div><p>Die Schleife legt die VMs 102 bis 104 mit den IPs .22 bis .24 an:</p><div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>for i in 2 3 4; do
+  qm clone 9000 10$i --name lab-debian-0$i --full
+  qm set 10$i --ipconfig0 ip=10.10.10.2$i/24,gw=10.10.10.1 --nameserver 9.9.9.9
+  qm start 10$i
+done</code></pre></div></div>
+
+<h2 id="schritt-8" class="step"><span class="n">8</span>Prüfen</h2>
+
+<p><strong>Konsole:</strong> In der Weboberfläche bei der VM <em>Konsole</em> öffnen. Bleibt sie leer, oben <strong>xterm.js</strong> wählen – die Ausgabe läuft über die serielle Schnittstelle. Oder auf dem Host:</p>
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>qm terminal 101</code></pre></div>
+<p>Beenden mit <kbd>Strg</kbd>+<kbd>O</kbd>. <strong>SSH von deinem PC</strong> über den Host als Sprungserver (oder direkt per VPN aus <a href="/anleitungen/wireguard-vpn-debian.html">Anleitung 3</a>):</p>
+<div class="code"><div class="code-head"><span>Dein PC</span><button class="copy" type="button">Kopieren</button></div><pre><code>ssh -J root@198.51.100.10 admin@10.10.10.21</code></pre></div>
+<p>In der VM:</p>
+<div class="code"><div class="code-head"><span>Lab-VM</span><button class="copy" type="button">Kopieren</button></div><pre><code>cloud-init status --wait
+hostname -I
+df -h /</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>status: done
+10.10.10.21
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        20G  1.2G   18G   7% /</code></pre></div>
+<p>Erfolgreich, wenn <code>status: done</code>, die richtige IP und rund 20 GB Speicherplatz angezeigt werden.</p>
+
+<h2 id="fehler">Fehlerbehebung</h2>
+<div class="table-wrap"><table class=""><thead><tr><th>Symptom</th><th>Ursache</th><th>Lösung</th></tr></thead><tbody><tr><td>Konsole bleibt leer</td><td>Ausgabe läuft seriell, noVNC zeigt sie nicht</td><td>Konsole <em>xterm.js</em> oder <code>qm terminal 101</code></td></tr><tr><td><code>storage 'local-lvm' does not exist</code></td><td>Speicher heißt anders</td><td>Namen mit <code>pvesm status</code> prüfen (Schritt 2)</td></tr><tr><td>SSH: <code>Permission denied (publickey)</code></td><td>falscher Schlüssel oder Benutzer</td><td>als <code>admin</code> anmelden; Inhalt prüfen mit <code>qm cloudinit dump 101 user</code></td></tr><tr><td>IP-Änderung wirkt nicht</td><td>cloud-init-Laufwerk noch alt</td><td><code>qm cloudinit update 101</code> und VM neu starten</td></tr><tr><td>Erster Start dauert lange</td><td>cloud-init installiert beim ersten Start Updates (Standard)</td><td>abwarten – braucht Internet (NAT aus Anleitung 1); abschalten mit <code>--ciupgrade 0</code></td></tr></tbody></table></div>
+
+<h2>Weiterführend</h2>
+<ul>
+<li><a href="https://pve.proxmox.com/wiki/Cloud-Init_Support" rel="noopener">Proxmox-Doku: Cloud-Init Support</a> · <a href="https://pve.proxmox.com/pve-docs/qm.1.html" rel="noopener">Befehlsreferenz qm</a></li>
+<li><a href="https://cloud.debian.org/images/cloud/" rel="noopener">Offizielle Debian-Cloud-Images</a></li>
+<li>Prüfungswissen dazu: <a href="/lernskript/kapitel-02-virtualisierung-container-cloud.html">Lernskript Kapitel 2 – Virtualisierung, Container, Cloud</a></li>
+</ul>
+
+<nav class="pager"><a class="prev" href="/anleitungen/proxmox-nat-netzwerk.html">← 1 · Lab-Netz mit NAT</a><a class="next" href="/anleitungen/wireguard-vpn-debian.html">3 · WireGuard-VPN →</a></nav>
+<footer class="foot">
+<p>© Özdem Tas · Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a> – teilen erlaubt mit Namensnennung, nicht kommerziell. Angaben ohne Gewähr, Nutzung auf eigene Verantwortung.</p>
+<p><a href="/de/">Website</a> · <a href="/anleitungen/">Anleitungen</a> · <a href="/lernskript/">Lernskript</a> · <a href="/tipps/">IT-Tipps</a> · <a href="https://www.linkedin.com/in/oezdem-tas">LinkedIn</a> · <a href="https://www.xing.com/profile/Oezdem_Tas">XING</a> · <a href="https://github.com/ozdemtas">GitHub</a></p>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+function copyText(t,done){
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb(t,done);});}else{fb(t,done);}
+}
+function fb(t,done){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';
+ document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(a);}
+document.querySelectorAll('.code button.copy').forEach(function(b){
+ b.addEventListener('click',function(){var c=b.closest('.code').querySelector('code');
+  copyText(c.textContent,function(){b.textContent='Kopiert \u2713';b.classList.add('ok');
+   setTimeout(function(){b.textContent='Kopieren';b.classList.remove('ok');},1600);});});});
+var d=document.querySelector('.toc');if(d&&window.innerWidth<900){d.removeAttribute('open');}
+})();
+</script>
+</body>
+</html>

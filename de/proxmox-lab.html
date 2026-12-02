@@ -46,7 +46,7 @@
 <body>
   <main>
     <nav>
-      <div><a href="/de/">Start</a><a href="/de/proxmox-lab.html" class="active">Projekt</a><a href="/lernskript/">Lernskript AP2</a><a href="/tipps/">IT-Tipps</a></div>
+      <div><a href="/de/">Start</a><a href="/de/proxmox-lab.html" class="active">Projekt</a><a href="/lernskript/">Lernskript AP2</a><a href="/tipps/">IT-Tipps</a><a href="/anleitungen/">Anleitungen</a></div>
       <div class="lang"><a href="/proxmox-lab.html" hreflang="en">EN</a><a href="/de/proxmox-lab.html" class="active" hreflang="de">DE</a></div>
     </nav>
     <h1>Proxmox-Lab-Umgebung für IT-Azubis</h1>
@@ -187,6 +187,15 @@
       <figcaption class="caption">Proxmox-VE-9.1-Serveransicht: Infrastruktur-VMs (WireGuard, DHCP, DNS), acht Lab-VMs, ein Test-Klon, drei Linux-Templates, Storage und der Azubi-Pool.</figcaption>
     </figure>
     <p class="muted">Nächste Schritte: ein externes Backup-Ziel (Backups liegen bisher lokal) und ein zentrales Monitoring für CPU, RAM und Speicher.</p>
+
+    <h2>Zum Nachbauen</h2>
+    <p>Die wichtigsten Schritte dieses Projekts gibt es als Schritt-für-Schritt-Anleitungen:</p>
+    <ul>
+      <li><a href="/anleitungen/proxmox-nat-netzwerk.html">Isoliertes Lab-Netz mit NAT (vmbr1)</a></li>
+      <li><a href="/anleitungen/proxmox-cloud-init-vorlage.html">VM-Vorlagen mit cloud-init</a></li>
+      <li><a href="/anleitungen/wireguard-vpn-debian.html">WireGuard-VPN auf Debian</a></li>
+      <li><a href="/anleitungen/proxmox-firewall-aktivieren.html">Proxmox-Firewall aktivieren, ohne sich auszusperren</a></li>
+    </ul>
 
     <h2>Eingesetzte Kenntnisse</h2>
     <div class="tags"><span>Proxmox VE</span><span>Linux</span><span>Debian</span><span>Ubuntu Server</span><span>AlmaLinux</span><span>Linux-Bridges</span><span>NAT / DNAT</span><span>WireGuard</span><span>DHCP</span><span>DNS / bind9</span><span>Firewall</span><span>RBAC</span><span>IPMI / KVM</span><span>Wirtschaftlichkeitsbetrachtung</span><span>Dokumentation</span></div>

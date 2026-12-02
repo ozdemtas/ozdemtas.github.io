@@ -46,7 +46,7 @@
 <body>
   <main>
     <nav>
-      <div><a href="/">Home</a><a href="/proxmox-lab.html" class="active">Project</a><a href="/lernskript/">AP2 study guide</a><a href="/tipps/">IT tools</a></div>
+      <div><a href="/">Home</a><a href="/proxmox-lab.html" class="active">Project</a><a href="/lernskript/">AP2 study guide</a><a href="/tipps/">IT tools</a><a href="/anleitungen/">Guides</a></div>
       <div class="lang"><a href="/proxmox-lab.html" class="active" hreflang="en">EN</a><a href="/de/proxmox-lab.html" hreflang="de">DE</a></div>
     </nav>
     <h1>Proxmox lab environment for IT trainees</h1>
@@ -187,6 +187,15 @@
       <figcaption class="caption">Proxmox VE 9.1 server view: infrastructure VMs (WireGuard, DHCP, DNS), eight lab VMs, a test clone, three Linux templates, storage and the trainee pool.</figcaption>
     </figure>
     <p class="muted">Next steps: an external backup target (currently backups are stored locally) and central monitoring of CPU, RAM and storage.</p>
+
+    <h2>Build it yourself</h2>
+    <p>I turned the key steps of this project into step-by-step guides (in German):</p>
+    <ul>
+      <li><a href="/anleitungen/proxmox-nat-netzwerk.html">Isolated lab network with NAT (vmbr1)</a></li>
+      <li><a href="/anleitungen/proxmox-cloud-init-vorlage.html">VM templates with cloud-init</a></li>
+      <li><a href="/anleitungen/wireguard-vpn-debian.html">WireGuard VPN on Debian</a></li>
+      <li><a href="/anleitungen/proxmox-firewall-aktivieren.html">Enabling the Proxmox firewall without locking yourself out</a></li>
+    </ul>
 
     <h2>Skills used</h2>
     <div class="tags"><span>Proxmox VE</span><span>Linux</span><span>Debian</span><span>Ubuntu Server</span><span>AlmaLinux</span><span>Linux bridges</span><span>NAT / DNAT</span><span>WireGuard</span><span>DHCP</span><span>DNS / bind9</span><span>Firewall</span><span>RBAC</span><span>IPMI / KVM</span><span>Cost-benefit analysis</span><span>Documentation</span></div>

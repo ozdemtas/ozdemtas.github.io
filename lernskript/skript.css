@@ -3,7 +3,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:#f4f6f9;color:var(--txt);font-family:Calibri,Carlito,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55}
 a{color:var(--navy)}
-.topbar{position:sticky;top:0;z-index:10;display:flex;gap:18px;align-items:center;padding:10px 20px;background:#173a68;color:#fff}
+.topbar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 20px;background:#173a68;color:#fff}
 .topbar a{color:#fff;text-decoration:none}
 .brand{font-weight:700}
 .brand-sub{color:#a9c4ea!important}
@@ -74,6 +74,7 @@ p.check{margin:.2em 0}
 .lg-fallen{background:#fdecea;border-color:#b3261e}
 .notice{font-size:14px;color:#56627a;border-left:3px solid var(--line);padding-left:12px;margin-top:2em}
 @media (max-width:900px){
+ .topbar{padding:8px 14px;gap:4px 14px;font-size:15px}
  .layout{display:block}
  .sidebar{position:static;width:auto;max-height:none;padding:10px 14px 0}
  .toc:not([open]) summary{margin-bottom:0}

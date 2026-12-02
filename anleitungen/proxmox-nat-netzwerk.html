@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxmox: Lab-Netz mit NAT einrichten (vmbr1) – Anleitung | Özdem Tas</title>
+<meta name="description" content="Schritt für Schritt: privates VM-Netz vmbr1 in Proxmox VE mit NAT (Masquerading), Portweiterleitung per DNAT und Sperre zum Heimnetz – mit Prüfung und Fehlerbehebung.">
+<meta name="author" content="Özdem Tas">
+<link rel="canonical" href="https://ozdemtas.github.io/anleitungen/proxmox-nat-netzwerk.html">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Proxmox: Lab-Netz mit NAT einrichten (vmbr1) – Anleitung | Özdem Tas">
+<meta property="og:description" content="Schritt für Schritt: privates VM-Netz vmbr1 in Proxmox VE mit NAT (Masquerading), Portweiterleitung per DNAT und Sperre zum Heimnetz – mit Prüfung und Fehlerbehebung.">
+<meta property="og:url" content="https://ozdemtas.github.io/anleitungen/proxmox-nat-netzwerk.html">
+<meta property="og:locale" content="de_DE">
+<link rel="stylesheet" href="/lernskript/skript.css?v=2">
+<link rel="stylesheet" href="/tipps/tipps.css?v=1">
+<link rel="stylesheet" href="/anleitungen/anleitungen.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Proxmox: Lab-Netz mit NAT einrichten", "description": "Schritt für Schritt: privates VM-Netz vmbr1 in Proxmox VE mit NAT (Masquerading), Portweiterleitung per DNAT und Sperre zum Heimnetz – mit Prüfung und Fehlerbehebung.", "url": "https://ozdemtas.github.io/anleitungen/proxmox-nat-netzwerk.html", "inLanguage": "de", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "publisher": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "proficiencyLevel": "Beginner", "timeRequired": "PT20M", "keywords": "Proxmox VE, NAT, Linux-Bridge, iptables, DNAT", "isPartOf": {"@type": "CollectionPage", "name": "Anleitungen", "url": "https://ozdemtas.github.io/anleitungen/"}, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Özdem Tas", "item": "https://ozdemtas.github.io/de/"}, {"@type": "ListItem", "position": 2, "name": "Anleitungen", "item": "https://ozdemtas.github.io/anleitungen/"}, {"@type": "ListItem", "position": 3, "name": "Proxmox: Lab-Netz mit NAT einrichten", "item": "https://ozdemtas.github.io/anleitungen/proxmox-nat-netzwerk.html"}]}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/de/">Özdem Tas</a>
+  <a class="brand-sub" href="/lernskript/">FISI AP2 Lernskript</a>
+  <a class="brand-sub" href="/tipps/">IT-Tipps &amp; Tools</a>
+  <a class="brand-sub" href="/anleitungen/">Anleitungen</a>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details class="toc" open>
+<summary>Inhalt</summary>
+<ul><li><a class="start" href="/anleitungen/">Übersicht</a></li></ul>
+<div class="grp">Lab aufbauen</div><ul>
+<li><a class="active" href="/anleitungen/proxmox-nat-netzwerk.html">1 · Lab-Netz mit NAT</a></li>
+<li><a href="/anleitungen/proxmox-cloud-init-vorlage.html">2 · VM-Vorlage mit cloud-init</a></li>
+<li><a href="/anleitungen/wireguard-vpn-debian.html">3 · WireGuard-VPN</a></li>
+<li><a href="/anleitungen/proxmox-firewall-aktivieren.html">4 · Firewall ohne Aussperren</a></li>
+</ul>
+<div class="grp">Notfall</div><ul>
+<li><a href="/anleitungen/root-passwort-zuruecksetzen.html">5 · Root-Passwort zurücksetzen</a></li>
+</ul><div class="grp">Mehr</div><ul><li><a href="/de/proxmox-lab.html">Projekt: Proxmox-Lab</a></li><li><a href="/lernskript/">FISI AP2 Lernskript</a></li><li><a href="/tipps/">IT-Tipps &amp; Tools</a></li><li><a href="/de/">Website von Özdem Tas</a></li></ul>
+</details>
+</aside>
+<main>
+<div class="crumbs"><a href="/de/">Website</a> / <a href="/anleitungen/">Anleitungen</a> / 1 · Lab-Netz mit NAT</div>
+
+<h1>Proxmox: Lab-Netz mit NAT einrichten</h1>
+<p class="lead">Ein eigenes, privates Netz für deine VMs – mit Internetzugang, aber ohne dass die VMs in deinem Heim- oder Firmennetz hängen.</p>
+<p class="chips"><span>Niveau: Einsteiger</span><span>Zeit: ca. 20 Minuten</span><span>Grundlage: Proxmox VE 9 (Debian 13), ifupdown2</span><span>Stand: Dezember 2026</span></p>
+<div class="box box-uebung"><div class="box-label">Problem</div><p>Du hast nur eine öffentliche IP (z. B. ein gemieteter Server) oder willst Test-VMs nicht direkt in dein Heimnetz stellen. Die VMs sollen trotzdem Updates aus dem Internet laden können – von außen aber nicht direkt erreichbar sein.</p></div>
+<div class="box box-aufgabe"><div class="box-label">Lösung</div><p>Eine zweite Linux-Bridge <code>vmbr1</code> <strong>ohne Netzwerkkarte</strong> bildet ein eigenes Netz. Der Proxmox-Host ist darin das Gateway und übersetzt ausgehenden Verkehr per <strong>NAT (Masquerading)</strong> auf seine eigene IP. Optional sperrst du den Weg ins Heimnetz und leitest einzelne Ports gezielt weiter (DNAT).</p></div>
+
+<h2>Voraussetzungen</h2>
+<ul>
+<li>Proxmox VE mit Root-Zugang (Weboberfläche → Knoten → <em>Shell</em> oder SSH)</li>
+<li><strong>Notfallzugang</strong> über Konsole (Monitor, IPMI/KVM): Ein Tippfehler in der Netzwerkkonfiguration kann die Verbindung zum Host trennen.</li>
+<li>Ein privates Netz, das es bei dir noch nicht gibt – hier <code>10.10.10.0/24</code></li>
+</ul>
+<div class="table-wrap"><table class=""><thead><tr><th>Beispielwert</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>vmbr0</code> · 198.51.100.10</td><td>Bridge mit Netzwerkkarte und öffentlicher IP des Hosts (Standard nach der Installation)</td></tr><tr><td><code>vmbr1</code> · 10.10.10.1/24</td><td>neues Lab-Netz, Host ist Gateway</td></tr><tr><td>10.10.10.21</td><td>eine Lab-VM</td></tr><tr><td>192.168.178.0/24</td><td>dein Heimnetz (nur für den optionalen Schritt 6)</td></tr></tbody></table></div>
+
+<h2 id="schritt-1" class="step"><span class="n">1</span>Uplink-Interface herausfinden</h2>
+
+<p>NAT braucht den Namen der Schnittstelle, über die der Host ins Internet geht.</p>
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>ip route show default</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>default via 198.51.100.1 dev vmbr0 proto kernel onlink</code></pre></div>
+<p>Das Wort nach <code>dev</code> ist dein Uplink – bei einer Standardinstallation <code>vmbr0</code>. Steht dort etwas anderes, ersetzt du in Schritt 3 überall <code>vmbr0</code> durch diesen Namen.</p>
+
+<h2 id="schritt-2" class="step"><span class="n">2</span>Konfiguration sichern und öffnen</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>cp /etc/network/interfaces /etc/network/interfaces.bak
+nano /etc/network/interfaces</code></pre></div>
+<p>Mit der Sicherung kannst du jederzeit zurück (siehe <a href="#rueckgaengig">Rückgängig machen</a>).</p>
+
+<h2 id="schritt-3" class="step"><span class="n">3</span>Bridge vmbr1 mit NAT anlegen</h2>
+
+<p>Füge diesen Block <strong>ganz unten</strong> in <code>/etc/network/interfaces</code> ein. Speichern in nano: <kbd>Strg</kbd>+<kbd>O</kbd>, <kbd>Enter</kbd>, beenden: <kbd>Strg</kbd>+<kbd>X</kbd>.</p>
+<div class="code"><div class="code-head"><span>/etc/network/interfaces · am Ende einfügen</span><button class="copy" type="button">Kopieren</button></div><pre><code>auto vmbr1
+iface vmbr1 inet static
+        address 10.10.10.1/24
+        bridge-ports none
+        bridge-stp off
+        bridge-fd 0
+        post-up   echo 1 &gt; /proc/sys/net/ipv4/ip_forward
+        post-up   iptables -t nat -A POSTROUTING -s '10.10.10.0/24' -o vmbr0 -j MASQUERADE
+        post-down iptables -t nat -D POSTROUTING -s '10.10.10.0/24' -o vmbr0 -j MASQUERADE
+        post-up   iptables -t raw -I PREROUTING -i fwbr+ -j CT --zone 1
+        post-down iptables -t raw -D PREROUTING -i fwbr+ -j CT --zone 1</code></pre></div>
+<div class="table-wrap"><table class=""><thead><tr><th>Zeile</th><th>Was sie macht</th></tr></thead><tbody><tr><td><code>bridge-ports none</code></td><td>keine Netzwerkkarte → eigenes, vom physischen Netz getrenntes Netz</td></tr><tr><td><code>post-up echo 1 &gt; …/ip_forward</code></td><td>Host darf Pakete zwischen Netzen weiterleiten (Routing)</td></tr><tr><td><code>MASQUERADE … -o vmbr0</code></td><td>ersetzt die Absender-IP der VMs durch die Host-IP – sonst fänden Antworten aus dem Internet nicht zurück</td></tr><tr><td><code>post-down … -D …</code></td><td>entfernt die Regel wieder, wenn die Bridge heruntergefahren wird</td></tr><tr><td><code>CT --zone 1</code></td><td>laut Proxmox-Doku nötig, sobald die Proxmox-Firewall aktiv ist (Anleitung 4) – ohne Firewall schadet die Zeile nicht</td></tr></tbody></table></div>
+
+<h2 id="schritt-4" class="step"><span class="n">4</span>Übernehmen und prüfen</h2>
+
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>ifreload -a</code></pre></div>
+<p>Alternativ in der Weboberfläche: Knoten → <em>System → Netzwerk</em> → <em>Konfiguration anwenden</em>. Danach prüfen:</p>
+<div class="code"><div class="code-head"><span>Proxmox-Host · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>ip -br addr show vmbr1
+cat /proc/sys/net/ipv4/ip_forward
+iptables -t nat -S POSTROUTING</code></pre></div>
+<div class="code out"><div class="code-head"><span>Erwartete Ausgabe (Beispiel)</span></div><pre><code>vmbr1            UNKNOWN        10.10.10.1/24
+1
+-P POSTROUTING ACCEPT
+-A POSTROUTING -s 10.10.10.0/24 -o vmbr0 -j MASQUERADE</code></pre></div>
+<p>Wichtig sind die Adresse <code>10.10.10.1/24</code>, die <code>1</code> und die MASQUERADE-Zeile. Der Status <code>UNKNOWN</code> oder <code>DOWN</code> ist normal, solange noch keine VM an <code>vmbr1</code> läuft.</p>
+
+<h2 id="schritt-5" class="step"><span class="n">5</span>VM anschließen und testen</h2>
+
+<p>In der VM-Hardware: <em>Netzwerkgerät → Bridge</em> auf <code>vmbr1</code> stellen. In der VM vergibst du eine feste IP aus dem Lab-Netz:</p>
+<div class="table-wrap"><table class=""><thead><tr><th>Einstellung</th><th>Wert</th></tr></thead><tbody><tr><td>IP-Adresse</td><td>10.10.10.21/24</td></tr><tr><td>Gateway</td><td>10.10.10.1</td></tr><tr><td>DNS</td><td>9.9.9.9 (oder ein anderer öffentlicher DNS)</td></tr></tbody></table></div>
+<p>Beim Debian-Installer: DHCP schlägt fehl → <em>Netzwerk manuell einrichten</em> und die Werte eintragen. Schneller geht es mit einer cloud-init-Vorlage (<a href="/anleitungen/proxmox-cloud-init-vorlage.html">Anleitung 2</a>). Dann in der VM testen:</p>
+<div class="code"><div class="code-head"><span>Lab-VM</span><button class="copy" type="button">Kopieren</button></div><pre><code>ping -c 3 10.10.10.1
+ping -c 3 9.9.9.9
+ping -c 3 debian.org</code></pre></div>
+<p>Alle drei Pings müssen antworten: Gateway, Internet per IP und Internet per Name (DNS).</p>
+
+<h2 id="schritt-6" class="step"><span class="n">6</span>Optional: Zugriff ins Heimnetz sperren</h2>
+
+<p>NAT allein trennt nicht alles: Eine Lab-VM erreicht weiterhin jedes Gerät, das auch der Host erreicht – zu Hause also Router, NAS oder Drucker. Diese zwei Zeilen sperren das (Netz anpassen) und kommen <strong>in den vmbr1-Block</strong> unter die vorhandenen Zeilen:</p>
+<div class="code"><div class="code-head"><span>/etc/network/interfaces · im vmbr1-Block ergänzen</span><button class="copy" type="button">Kopieren</button></div><pre><code>        post-up   iptables -t raw -I PREROUTING -i vmbr1 -d 192.168.178.0/24 -j DROP
+        post-down iptables -t raw -D PREROUTING -i vmbr1 -d 192.168.178.0/24 -j DROP</code></pre></div>
+<div class="box box-fallen"><div class="box-label">Achtung DNS</div><p>Nutzt deine VM den Heimrouter als DNS-Server, ist der danach ebenfalls gesperrt. Deshalb in Schritt 5 einen öffentlichen DNS wie <code>9.9.9.9</code> eintragen.</p></div>
+
+<h2 id="schritt-7" class="step"><span class="n">7</span>Optional: Einen Port von außen weiterleiten (DNAT)</h2>
+
+<p>Die VMs sind von außen unsichtbar. Soll genau ein Dienst erreichbar sein – etwa der WireGuard-Server aus <a href="/anleitungen/wireguard-vpn-debian.html">Anleitung 3</a> auf 10.10.10.5 –, leitest du nur diesen Port weiter:</p>
+<div class="code"><div class="code-head"><span>/etc/network/interfaces · im vmbr1-Block ergänzen</span><button class="copy" type="button">Kopieren</button></div><pre><code>        post-up   iptables -t nat -A PREROUTING -i vmbr0 -p udp --dport 51820 -j DNAT --to-destination 10.10.10.5:51820
+        post-down iptables -t nat -D PREROUTING -i vmbr0 -p udp --dport 51820 -j DNAT --to-destination 10.10.10.5:51820</code></pre></div>
+<p>Danach jeweils <code>ifreload -a</code> ausführen. Öffne nur, was du wirklich brauchst – jeder weitergeleitete Port ist ein Weg ins Lab.</p>
+<details class="more"><summary>So sieht der vmbr1-Block mit beiden optionalen Schritten aus</summary>
+<div class="code"><div class="code-head"><span>/etc/network/interfaces · vmbr1 komplett</span><button class="copy" type="button">Kopieren</button></div><pre><code>auto vmbr1
+iface vmbr1 inet static
+        address 10.10.10.1/24
+        bridge-ports none
+        bridge-stp off
+        bridge-fd 0
+        post-up   echo 1 &gt; /proc/sys/net/ipv4/ip_forward
+        post-up   iptables -t nat -A POSTROUTING -s '10.10.10.0/24' -o vmbr0 -j MASQUERADE
+        post-down iptables -t nat -D POSTROUTING -s '10.10.10.0/24' -o vmbr0 -j MASQUERADE
+        post-up   iptables -t raw -I PREROUTING -i fwbr+ -j CT --zone 1
+        post-down iptables -t raw -D PREROUTING -i fwbr+ -j CT --zone 1
+        post-up   iptables -t raw -I PREROUTING -i vmbr1 -d 192.168.178.0/24 -j DROP
+        post-down iptables -t raw -D PREROUTING -i vmbr1 -d 192.168.178.0/24 -j DROP
+        post-up   iptables -t nat -A PREROUTING -i vmbr0 -p udp --dport 51820 -j DNAT --to-destination 10.10.10.5:51820
+        post-down iptables -t nat -D PREROUTING -i vmbr0 -p udp --dport 51820 -j DNAT --to-destination 10.10.10.5:51820</code></pre></div>
+</details>
+
+<h2 id="fehler">Fehlerbehebung</h2>
+<div class="table-wrap"><table class=""><thead><tr><th>Symptom</th><th>Ursache</th><th>Lösung</th></tr></thead><tbody><tr><td>VM erreicht nicht einmal 10.10.10.1</td><td>VM hängt nicht an vmbr1 oder hat falsche IP/Maske</td><td>VM-Hardware prüfen, in der VM <code>ip -br addr</code></td></tr><tr><td>Gateway geht, Internet nicht</td><td>MASQUERADE fehlt, falsches <code>-o</code>-Interface oder Weiterleitung aus</td><td>Schritt 4 prüfen, <code>ip route show default</code> mit Schritt 3 vergleichen</td></tr><tr><td>Ping auf 9.9.9.9 geht, auf Namen nicht</td><td>kein oder gesperrter DNS in der VM</td><td>öffentlichen DNS eintragen (Schritt 5)</td></tr><tr><td>Nach Aktivieren der Proxmox-Firewall kein Internet in VMs</td><td>Conntrack-Zonen-Zeilen fehlen</td><td>die beiden <code>CT --zone 1</code>-Zeilen aus Schritt 3 ergänzen</td></tr><tr><td>Host nach <code>ifreload -a</code> nicht mehr erreichbar</td><td>Tippfehler im Block, oft an vmbr0</td><td>über Konsole die Sicherung zurückspielen (unten)</td></tr></tbody></table></div>
+
+<h2 id="rueckgaengig">Rückgängig machen</h2>
+<div class="code"><div class="code-head"><span>Proxmox-Host · root (Konsole)</span><button class="copy" type="button">Kopieren</button></div><pre><code>cp /etc/network/interfaces.bak /etc/network/interfaces
+reboot</code></pre></div>
+
+<h2>Weiterführend</h2>
+<ul>
+<li><a href="https://pve.proxmox.com/wiki/Network_Configuration" rel="noopener">Proxmox-Doku: Network Configuration</a> (Abschnitt „Masquerading (NAT) with iptables“)</li>
+<li><a href="https://pve.proxmox.com/wiki/Setup_Simple_Zone_With_SNAT_and_DHCP" rel="noopener">Proxmox-Doku: Simple Zone mit SNAT und DHCP</a> – Alternative über SDN in der Weboberfläche, inklusive DHCP</li>
+<li>Prüfungswissen dazu: <a href="/lernskript/kapitel-12-routing-nat.html">Lernskript Kapitel 12 – Routing &amp; NAT</a> · Netze berechnen mit dem <a href="/tipps/subnetting-rechner.html">Subnetting-Rechner</a></li>
+</ul>
+
+<nav class="pager"><a class="prev" href="/anleitungen/">← Übersicht</a><a class="next" href="/anleitungen/proxmox-cloud-init-vorlage.html">2 · VM-Vorlage mit cloud-init →</a></nav>
+<footer class="foot">
+<p>© Özdem Tas · Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a> – teilen erlaubt mit Namensnennung, nicht kommerziell. Angaben ohne Gewähr, Nutzung auf eigene Verantwortung.</p>
+<p><a href="/de/">Website</a> · <a href="/anleitungen/">Anleitungen</a> · <a href="/lernskript/">Lernskript</a> · <a href="/tipps/">IT-Tipps</a> · <a href="https://www.linkedin.com/in/oezdem-tas">LinkedIn</a> · <a href="https://www.xing.com/profile/Oezdem_Tas">XING</a> · <a href="https://github.com/ozdemtas">GitHub</a></p>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+function copyText(t,done){
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb(t,done);});}else{fb(t,done);}
+}
+function fb(t,done){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';
+ document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(a);}
+document.querySelectorAll('.code button.copy').forEach(function(b){
+ b.addEventListener('click',function(){var c=b.closest('.code').querySelector('code');
+  copyText(c.textContent,function(){b.textContent='Kopiert \u2713';b.classList.add('ok');
+   setTimeout(function(){b.textContent='Kopieren';b.classList.remove('ok');},1600);});});});
+var d=document.querySelector('.toc');if(d&&window.innerWidth<900){d.removeAttribute('open');}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Root-Passwort vergessen? Zurücksetzen über GRUB (Debian, Ubuntu, Proxmox) | Özdem Tas</title>
+<meta name="description" content="Schritt für Schritt: vergessenes Root-Passwort unter Debian, Ubuntu oder Proxmox VE über GRUB und init=/bin/bash zurücksetzen – inklusive US-Tastatur-Tabelle und Fehlerbehebung.">
+<meta name="author" content="Özdem Tas">
+<link rel="canonical" href="https://ozdemtas.github.io/anleitungen/root-passwort-zuruecksetzen.html">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Root-Passwort vergessen? Zurücksetzen über GRUB (Debian, Ubuntu, Proxmox) | Özdem Tas">
+<meta property="og:description" content="Schritt für Schritt: vergessenes Root-Passwort unter Debian, Ubuntu oder Proxmox VE über GRUB und init=/bin/bash zurücksetzen – inklusive US-Tastatur-Tabelle und Fehlerbehebung.">
+<meta property="og:url" content="https://ozdemtas.github.io/anleitungen/root-passwort-zuruecksetzen.html">
+<meta property="og:locale" content="de_DE">
+<link rel="stylesheet" href="/lernskript/skript.css?v=2">
+<link rel="stylesheet" href="/tipps/tipps.css?v=1">
+<link rel="stylesheet" href="/anleitungen/anleitungen.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Root-Passwort vergessen? Zurücksetzen über GRUB", "description": "Schritt für Schritt: vergessenes Root-Passwort unter Debian, Ubuntu oder Proxmox VE über GRUB und init=/bin/bash zurücksetzen – inklusive US-Tastatur-Tabelle und Fehlerbehebung.", "url": "https://ozdemtas.github.io/anleitungen/root-passwort-zuruecksetzen.html", "inLanguage": "de", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "publisher": {"@type": "Person", "@id": "https://ozdemtas.github.io/#person", "name": "Özdem Tas", "url": "https://ozdemtas.github.io/de/"}, "proficiencyLevel": "Beginner", "timeRequired": "PT10M", "keywords": "Linux, GRUB, Passwort zurücksetzen, Debian, Proxmox VE", "isPartOf": {"@type": "CollectionPage", "name": "Anleitungen", "url": "https://ozdemtas.github.io/anleitungen/"}, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Özdem Tas", "item": "https://ozdemtas.github.io/de/"}, {"@type": "ListItem", "position": 2, "name": "Anleitungen", "item": "https://ozdemtas.github.io/anleitungen/"}, {"@type": "ListItem", "position": 3, "name": "Root-Passwort vergessen? Zurücksetzen über GRUB", "item": "https://ozdemtas.github.io/anleitungen/root-passwort-zuruecksetzen.html"}]}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/de/">Özdem Tas</a>
+  <a class="brand-sub" href="/lernskript/">FISI AP2 Lernskript</a>
+  <a class="brand-sub" href="/tipps/">IT-Tipps &amp; Tools</a>
+  <a class="brand-sub" href="/anleitungen/">Anleitungen</a>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details class="toc" open>
+<summary>Inhalt</summary>
+<ul><li><a class="start" href="/anleitungen/">Übersicht</a></li></ul>
+<div class="grp">Lab aufbauen</div><ul>
+<li><a href="/anleitungen/proxmox-nat-netzwerk.html">1 · Lab-Netz mit NAT</a></li>
+<li><a href="/anleitungen/proxmox-cloud-init-vorlage.html">2 · VM-Vorlage mit cloud-init</a></li>
+<li><a href="/anleitungen/wireguard-vpn-debian.html">3 · WireGuard-VPN</a></li>
+<li><a href="/anleitungen/proxmox-firewall-aktivieren.html">4 · Firewall ohne Aussperren</a></li>
+</ul>
+<div class="grp">Notfall</div><ul>
+<li><a class="active" href="/anleitungen/root-passwort-zuruecksetzen.html">5 · Root-Passwort zurücksetzen</a></li>
+</ul><div class="grp">Mehr</div><ul><li><a href="/de/proxmox-lab.html">Projekt: Proxmox-Lab</a></li><li><a href="/lernskript/">FISI AP2 Lernskript</a></li><li><a href="/tipps/">IT-Tipps &amp; Tools</a></li><li><a href="/de/">Website von Özdem Tas</a></li></ul>
+</details>
+</aside>
+<main>
+<div class="crumbs"><a href="/de/">Website</a> / <a href="/anleitungen/">Anleitungen</a> / 5 · Root-Passwort zurücksetzen</div>
+
+<h1>Root-Passwort vergessen? Zurücksetzen über GRUB</h1>
+<p class="lead">Mit Konsolenzugang setzt du das Passwort in wenigen Minuten neu – ohne Neuinstallation.</p>
+<p class="chips"><span>Niveau: Einsteiger</span><span>Zeit: ca. 10 Minuten</span><span>Grundlage: Debian 13, Ubuntu, Proxmox VE mit GRUB</span><span>Stand: Dezember 2026</span></p>
+<div class="box box-uebung"><div class="box-label">Problem</div><p>Das Root-Passwort einer Lab-VM oder eines Servers ist weg – vergessen, falsch notiert oder bei der Übergabe nicht mitgegeben. SSH per Schlüssel geht auch nicht.</p></div>
+<div class="box box-aufgabe"><div class="box-label">Lösung</div><p>Beim Start im Bootmenü <strong>GRUB</strong> einen Kernel-Parameter ergänzen: <code>init=/bin/bash</code>. Linux startet dann direkt in eine Root-Shell, in der du das Passwort neu setzt.</p></div>
+
+<h2>Voraussetzungen</h2>
+<ul>
+<li><strong>Konsolenzugang:</strong> Proxmox-Konsole der VM, IPMI/KVM beim Server oder Monitor und Tastatur</li>
+<li>Das System startet über GRUB (Standard bei Debian, Ubuntu und Proxmox-Installation auf ext4/LVM)</li>
+<li>Bei verschlüsselter Festplatte (LUKS) brauchst du trotzdem deren Passphrase</li>
+</ul>
+<div class="box box-fallen"><div class="box-label">US-Tastaturlayout</div><p>In GRUB und in der Notfall-Shell gilt oft das <strong>US-Layout</strong>. So tippst du die Sonderzeichen auf einer deutschen Tastatur:</p><div class="table-wrap"><table class=""><thead><tr><th>Zeichen</th><th>Taste auf deutscher Tastatur</th></tr></thead><tbody><tr><td><code>=</code></td><td><kbd>´</kbd> (rechts neben ß)</td></tr><tr><td><code>/</code></td><td><kbd>-</kbd> (links neben der rechten Umschalttaste)</td></tr><tr><td><code>-</code></td><td><kbd>ß</kbd></td></tr><tr><td><code>y</code> / <code>z</code></td><td>vertauscht: <kbd>z</kbd> / <kbd>y</kbd></td></tr></tbody></table></div><p>Setze deshalb zuerst ein <strong>vorläufiges Passwort nur aus Buchstaben (ohne y/z) und Ziffern</strong> und ändere es nach dem normalen Start.</p></div>
+
+<h2 id="schritt-1" class="step"><span class="n">1</span>Neu starten und GRUB-Menü öffnen</h2>
+
+<p>System neu starten und das GRUB-Menü abwarten. Debian und Proxmox zeigen es einige Sekunden lang. Bei Ubuntu ist es oft versteckt: während des Starts <kbd>Esc</kbd> (UEFI) oder <kbd>Umschalt</kbd> (BIOS) gedrückt halten. In der Proxmox-Konsole vorher ins Konsolenfenster klicken, damit die Tasten ankommen.</p>
+
+<h2 id="schritt-2" class="step"><span class="n">2</span>Starteintrag bearbeiten</h2>
+
+<p>Den ersten Eintrag markieren (nicht <em>Recovery</em>) und <kbd>e</kbd> drücken. Mit den Pfeiltasten zur Zeile, die mit <code>linux</code> beginnt, und ans Zeilenende gehen:</p>
+<div class="code out"><div class="code-head"><span>Vorher (Beispiel)</span></div><pre><code>linux   /boot/vmlinuz-6.12.…-amd64 root=UUID=… ro quiet</code></pre></div>
+<p>Leerzeichen und diesen Parameter anhängen:</p>
+<div class="code"><div class="code-head"><span>GRUB-Editor · ans Ende der linux-Zeile</span><button class="copy" type="button">Kopieren</button></div><pre><code>init=/bin/bash</code></pre></div>
+<div class="code out"><div class="code-head"><span>Nachher</span></div><pre><code>linux   /boot/vmlinuz-6.12.…-amd64 root=UUID=… ro quiet init=/bin/bash</code></pre></div>
+<p>Mit <kbd>Strg</kbd>+<kbd>X</kbd> oder <kbd>F10</kbd> starten. Die Änderung gilt nur für diesen einen Start.</p>
+
+<h2 id="schritt-3" class="step"><span class="n">3</span>Dateisystem beschreibbar machen</h2>
+
+<p>Nach wenigen Sekunden erscheint ein Prompt wie <code>root@(none):/#</code>. Das Dateisystem ist noch schreibgeschützt:</p>
+<div class="code"><div class="code-head"><span>Notfall-Shell</span><button class="copy" type="button">Kopieren</button></div><pre><code>mount -o remount,rw /</code></pre></div>
+
+<h2 id="schritt-4" class="step"><span class="n">4</span>Passwort neu setzen</h2>
+
+<div class="code"><div class="code-head"><span>Notfall-Shell</span><button class="copy" type="button">Kopieren</button></div><pre><code>passwd</code></pre></div>
+<p>Das neue Passwort zweimal eingeben (es wird nicht angezeigt). Für einen normalen Benutzer statt root:</p>
+<div class="code"><div class="code-head"><span>Notfall-Shell</span><button class="copy" type="button">Kopieren</button></div><pre><code>passwd <mark class="ph">«benutzername»</mark></code></pre></div>
+
+<h2 id="schritt-5" class="step"><span class="n">5</span>Normal weiterstarten</h2>
+
+<div class="code"><div class="code-head"><span>Notfall-Shell</span><button class="copy" type="button">Kopieren</button></div><pre><code>sync
+exec /sbin/init</code></pre></div>
+<p><code>sync</code> schreibt alles auf die Platte, <code>exec /sbin/init</code> startet das System ganz normal weiter.</p>
+
+<h2 id="schritt-6" class="step"><span class="n">6</span>Anmelden und endgültiges Passwort setzen</h2>
+
+<p>Mit dem vorläufigen Passwort anmelden, dann mit normaler Tastatur ein sicheres Passwort setzen:</p>
+<div class="code"><div class="code-head"><span>Server · root</span><button class="copy" type="button">Kopieren</button></div><pre><code>passwd</code></pre></div>
+<p>Bei <strong>Proxmox</strong> gilt das Root-Passwort auch für die Weboberfläche (Benutzer <code>root</code>, Realm <em>Linux PAM</em>).</p>
+
+<h2 id="fehler">Fehlerbehebung</h2>
+<div class="table-wrap"><table class=""><thead><tr><th>Symptom</th><th>Ursache</th><th>Lösung</th></tr></thead><tbody><tr><td><code>Authentication token manipulation error</code></td><td>Dateisystem noch schreibgeschützt</td><td>Schritt 3 ausführen, dann erneut <code>passwd</code></td></tr><tr><td><code>Kernel panic … Requested init … failed</code></td><td>Tippfehler in <code>init=/bin/bash</code> (oft durch das US-Layout)</td><td>Neustart und Schritt 2 sorgfältig wiederholen</td></tr><tr><td>Kein GRUB-Menü zu sehen</td><td>Menü versteckt oder Tasten kamen nicht an</td><td><kbd>Esc</kbd>/<kbd>Umschalt</kbd> beim Start; vorher in die Konsole klicken</td></tr><tr><td>Neues Passwort wird nicht akzeptiert</td><td>beim Setzen galt ein anderes Tastaturlayout</td><td>wiederholen mit Buchstaben (ohne y/z) und Ziffern</td></tr><tr><td>AlmaLinux / Rocky Linux</td><td>anderer Weg wegen SELinux</td><td>nicht Teil dieser Anleitung</td></tr></tbody></table></div>
+
+<div class="box box-fallen"><div class="box-label">Sicherheit</div><p>Jeder mit Konsolenzugang kann das ebenfalls. Darum: IPMI/KVM nie offen ins Internet stellen, Konsolenrechte in Proxmox nur gezielt vergeben (rollenbasierte Rechte) und mobile Geräte verschlüsseln.</p></div>
+
+<h2>Weiterführend</h2>
+<ul>
+<li><a href="https://docs.kernel.org/admin-guide/kernel-parameters.html" rel="noopener">Linux-Kernel-Dokumentation: Kernel-Parameter</a> (Parameter <code>init=</code>)</li>
+<li>Prüfungswissen dazu: <a href="/lernskript/kapitel-04-betriebssysteme-administration-it-service-management.html">Lernskript Kapitel 4 – Betriebssysteme &amp; Administration</a></li>
+</ul>
+
+<nav class="pager"><a class="prev" href="/anleitungen/proxmox-firewall-aktivieren.html">← 4 · Firewall ohne Aussperren</a><span></span></nav>
+<footer class="foot">
+<p>© Özdem Tas · Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a> – teilen erlaubt mit Namensnennung, nicht kommerziell. Angaben ohne Gewähr, Nutzung auf eigene Verantwortung.</p>
+<p><a href="/de/">Website</a> · <a href="/anleitungen/">Anleitungen</a> · <a href="/lernskript/">Lernskript</a> · <a href="/tipps/">IT-Tipps</a> · <a href="https://www.linkedin.com/in/oezdem-tas">LinkedIn</a> · <a href="https://www.xing.com/profile/Oezdem_Tas">XING</a> · <a href="https://github.com/ozdemtas">GitHub</a></p>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+function copyText(t,done){
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb(t,done);});}else{fb(t,done);}
+}
+function fb(t,done){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';
+ document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(a);}
+document.querySelectorAll('.code button.copy').forEach(function(b){
+ b.addEventListener('click',function(){var c=b.closest('.code').querySelector('code');
+  copyText(c.textContent,function(){b.textContent='Kopiert \u2713';b.classList.add('ok');
+   setTimeout(function(){b.textContent='Kopieren';b.classList.remove('ok');},1600);});});});
+var d=document.querySelector('.toc');if(d&&window.innerWidth<900){d.removeAttribute('open');}
+})();
+</script>
+</body>
+</html>

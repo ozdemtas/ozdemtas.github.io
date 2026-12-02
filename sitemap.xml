@@ -140,4 +140,22 @@
   <url>
     <loc>https://ozdemtas.github.io/tipps/raid-rechner.html</loc>
   </url>
+  <url>
+    <loc>https://ozdemtas.github.io/anleitungen/</loc>
+  </url>
+  <url>
+    <loc>https://ozdemtas.github.io/anleitungen/proxmox-nat-netzwerk.html</loc>
+  </url>
+  <url>
+    <loc>https://ozdemtas.github.io/anleitungen/proxmox-cloud-init-vorlage.html</loc>
+  </url>
+  <url>
+    <loc>https://ozdemtas.github.io/anleitungen/wireguard-vpn-debian.html</loc>
+  </url>
+  <url>
+    <loc>https://ozdemtas.github.io/anleitungen/proxmox-firewall-aktivieren.html</loc>
+  </url>
+  <url>
+    <loc>https://ozdemtas.github.io/anleitungen/root-passwort-zuruecksetzen.html</loc>
+  </url>
 </urlset>
