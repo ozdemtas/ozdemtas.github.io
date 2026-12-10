@@ -18,6 +18,7 @@ body {
   line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 a { color: var(--accent); }
+.nb { white-space: nowrap; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
 .skip { position: absolute; left: -9999px; }
@@ -36,17 +37,17 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 /* Hero: Studiograu des Fotos als Bühne, oben und unten weich in die Seite übergeblendet */
 .hero {
   position: relative; overflow: hidden;
-  background: linear-gradient(90deg, #393c40 0%, #4e5154 24%, var(--stage) 52%, var(--stage) 100%);
+  background: linear-gradient(270deg, #393c40 0%, #4e5154 24%, var(--stage) 52%, var(--stage) 100%);
 }
 .hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
 .hero::before { top: 0; height: 15%; background: linear-gradient(var(--bg), rgba(13,17,23,0)); }
 .hero::after { bottom: 0; height: 32%; background: linear-gradient(rgba(13,17,23,0), var(--bg)); }
 .hero-inner {
-  position: relative; display: flex; align-items: flex-end;
+  position: relative; display: flex; align-items: flex-end; justify-content: flex-end;
   min-height: clamp(560px, calc(100vh - 150px), 760px); padding: 72px 0 56px;
 }
 .portrait {
-  position: absolute; right: 0; bottom: 0; z-index: 1;
+  position: absolute; left: -40px; bottom: 0; z-index: 1;
   height: 96%; width: auto; aspect-ratio: 651 / 879; object-fit: cover;
   filter: grayscale(1) contrast(1.05);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
@@ -174,9 +175,9 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
   }
   .hero::before { height: 56px; }
   .hero::after { display: none; }
-  .hero-inner { flex-direction: column; align-items: center; min-height: 0; padding: 18px 0 0; }
+  .hero-inner { flex-direction: column; align-items: center; justify-content: flex-start; min-height: 0; padding: 18px 0 0; }
   .portrait {
-    position: relative; right: auto; height: var(--ph); max-width: 100%;
+    position: relative; left: auto; height: var(--ph); max-width: 100%;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
   }
